@@ -1,8 +1,8 @@
 name: CI / Docker image
 
 # Every push to main runs the tests, builds a multi-arch image and publishes it to
-# GitHub Container Registry. Servers running docker-compose.yml (with Watchtower)
-# pick the new image up automatically.
+# GitHub Container Registry (optional; docker-compose.yml deployments auto-update straight
+# from git and do not use this image).
 on:
   push:
     branches: [main]

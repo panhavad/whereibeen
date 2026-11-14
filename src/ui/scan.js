@@ -40,8 +40,9 @@ function radarHtml() {
 /** Must be called from a click handler so Google's consent pop-up is allowed. */
 export async function startGmailScan({ since = '', includePromotions = false, onDone } = {}) {
   let token;
+  const resume = { since, includePromotions };
   try {
-    token = await requestGmailAccess(store.profile?.email);
+    token = await requestGmailAccess(store.profile?.email, { resume });
   } catch (err) {
     toast({ type: 'error', title: 'Gmail not connected', message: friendlyAuthMessage(err), duration: 8000 });
     return;
@@ -105,7 +106,7 @@ export async function startGmailScan({ since = '', includePromotions = false, on
 
   try {
     const result = await scanGmail({
-      getToken: async (force) => (force ? requestGmailAccess(store.profile?.email, { force: true }) : token),
+      getToken: async (force) => (force ? requestGmailAccess(store.profile?.email, { force: true, resume }) : token),
       since,
       includePromotions,
       signal: controller.signal,

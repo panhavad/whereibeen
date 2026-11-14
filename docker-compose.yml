@@ -1,38 +1,57 @@
-# Production deployment: runs the image published by GitHub Actions and keeps it
-# up to date automatically. Every push to main → CI builds & pushes a new image →
-# Watchtower notices within WATCHTOWER_POLL_INTERVAL seconds and restarts the app.
+# Deployment with git-based auto-update: the image is built on this machine and the
+# `updater` sidecar rebuilds + redeploys automatically whenever a new commit lands on
+# AUTO_UPDATE_BRANCH of AUTO_UPDATE_GIT_URL (or is committed directly in this checkout).
+# Private repositories: set AUTO_UPDATE_GIT_USERNAME + AUTO_UPDATE_GIT_TOKEN in .env.
 #
-#   cp .env.example .env   # set GOOGLE_CLIENT_ID and WHEREIBEEN_IMAGE
-#   docker compose up -d
+#   cp .env.example .env   # fill in Google + git settings
+#   docker compose up -d --build
 name: whereibeen
 
 services:
   web:
-    image: ${WHEREIBEEN_IMAGE:-ghcr.io/your-github-user/whereibeen:latest}
+    build:
+      context: .
+      args:
+        APP_VERSION: ${APP_VERSION:-}
+        GIT_SHA: ${GIT_SHA:-}
+        BUILD_NUMBER: ${BUILD_NUMBER:-}
+        BUILD_DATE: ${BUILD_DATE:-}
+    image: whereibeen:local
     container_name: whereibeen
     restart: unless-stopped
     ports:
       - "${WHEREIBEEN_PORT:-8080}:8080"
     environment:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-    labels:
-      # Only containers with this label are touched by Watchtower.
-      com.centurylinklabs.watchtower.enable: "true"
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
 
-  watchtower:
-    # Maintained fork of containrrr/watchtower (archived; incompatible with Docker 29+).
-    image: nickfedor/watchtower:latest
-    container_name: whereibeen-watchtower
+  updater:
+    build: ./deploy/updater
+    image: whereibeen-updater:local
+    container_name: whereibeen-updater
     restart: unless-stopped
+    depends_on: [web]
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-      # Private registry? Run `docker login ghcr.io` on the host and uncomment:
-      # - ${HOME}/.docker/config.json:/config.json:ro
+      - ./:/repo
+      - updater-state:/state
     environment:
-      WATCHTOWER_LABEL_ENABLE: "true"
-      WATCHTOWER_POLL_INTERVAL: ${WATCHTOWER_POLL_INTERVAL:-60}
-      WATCHTOWER_CLEANUP: "true"
-      WATCHTOWER_INCLUDE_RESTARTING: "true"
-      TZ: ${TZ:-UTC}
+      REPO_DIR: /repo
+      COMPOSE_FILE_NAME: docker-compose.yml
+      SERVICE: web
+      GIT_URL: ${AUTO_UPDATE_GIT_URL:-}
+      GIT_USERNAME: ${AUTO_UPDATE_GIT_USERNAME:-}
+      GIT_TOKEN: ${AUTO_UPDATE_GIT_TOKEN:-}
+      BRANCH: ${AUTO_UPDATE_BRANCH:-main}
+      INTERVAL: ${AUTO_UPDATE_INTERVAL:-30}
+      # true: also fetch + fast-forward from AUTO_UPDATE_GIT_URL (pull-based deploys)
+      FETCH_REMOTE: ${AUTO_UPDATE_FETCH:-true}
+      # Re-exported so the rebuilt `web` container gets the same settings.
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
+      WHEREIBEEN_PORT: ${WHEREIBEEN_PORT:-8080}
+
+volumes:
+  updater-state:

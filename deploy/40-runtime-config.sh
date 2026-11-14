@@ -10,10 +10,15 @@ json_escape() {
 }
 
 client_id="${GOOGLE_CLIENT_ID:-}"
-printf '{"googleClientId":"%s"}\n' "$(json_escape "$client_id")" > "$CONFIG_FILE"
+redirect_uri="${GOOGLE_REDIRECT_URI:-}"
+printf '{"googleClientId":"%s","googleRedirectUri":"%s"}\n' "$(json_escape "$client_id")" "$(json_escape "$redirect_uri")" > "$CONFIG_FILE"
 
 if [ -n "$client_id" ]; then
-  echo "whereibeen: Google sign-in enabled"
+  if [ -n "$redirect_uri" ]; then
+    echo "whereibeen: Google sign-in enabled (redirect flow, callback $redirect_uri)"
+  else
+    echo "whereibeen: Google sign-in enabled (pop-up flow)"
+  fi
 else
   echo "whereibeen: GOOGLE_CLIENT_ID not set - Google sign-in disabled (demo, Timeline import and manual entry still work)"
 fi

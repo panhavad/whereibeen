@@ -1,5 +1,5 @@
 import { store, setProfile, replaceAllData, setSetting, exportBackup, importBackup, wipeData, hasAnyData } from './core/store.js';
-import { friendlyAuthMessage, isGoogleConfigured, signIn, signOut } from './auth/google.js';
+import { consumeRedirectResult, fetchUserInfo, friendlyAuthMessage, isGoogleConfigured, signIn, signOut } from './auth/google.js';
 import { buildDemoData } from './data/demo.js';
 import { download } from './core/util.js';
 import { renderLanding } from './ui/views/landing.js';
@@ -106,6 +106,26 @@ function openAddChooser() {
   });
 }
 
+async function completeSignIn(profile, event) {
+  await setProfile(profile);
+  toast({ title: `Welcome, ${profile.givenName || profile.name}!`, message: 'Next: choose where WhereIBeen should look for your trips.', icon: '👋' });
+  app.navigate(hasAnyData() ? 'globe' : 'connect', event);
+}
+
+/** Continues whatever the user started before being redirected to Google (GOOGLE_REDIRECT_URI). */
+async function finishGoogleRedirect({ intent, error, accessToken }) {
+  if (intent.type === 'gmail') {
+    if (error) return toast({ type: 'error', title: 'Gmail not connected', message: friendlyAuthMessage(error), duration: 8000 });
+    return app.scanGmail({ since: intent.since || '', includePromotions: !!intent.includePromotions });
+  }
+  try {
+    if (error) throw error;
+    await completeSignIn(await fetchUserInfo(accessToken));
+  } catch (err) {
+    toast({ type: 'error', title: 'Sign-in failed', message: friendlyAuthMessage(err), duration: 8000 });
+  }
+}
+
 function pickFiles(accept, multiple = false) {
   return new Promise((resolve) => {
     const input = document.createElement('input');
@@ -133,10 +153,7 @@ export const app = {
   async signInWithGoogle(event) {
     if (!isGoogleConfigured()) return openSetupModal();
     try {
-      const profile = await signIn();
-      await setProfile(profile);
-      toast({ title: `Welcome, ${profile.givenName || profile.name}!`, message: 'Next: choose where WhereIBeen should look for your trips.', icon: '👋' });
-      app.navigate(hasAnyData() ? 'globe' : 'connect', event);
+      await completeSignIn(await signIn(), event);
     } catch (err) {
       if (err.code !== 'popup_closed') toast({ type: 'error', title: 'Sign-in failed', message: friendlyAuthMessage(err), duration: 8000 });
     }
@@ -224,10 +241,13 @@ export const app = {
 };
 
 export function startApp() {
+  // Strip an OAuth callback (#access_token=…) from the URL before routing reads the hash.
+  const redirect = consumeRedirectResult();
   // Read PWA shortcut actions (?action=add-flight) before routing rewrites the URL.
   const action = new URLSearchParams(location.search).get('action');
   window.addEventListener('hashchange', () => render(routeFromHash()));
   render(routeFromHash());
+  if (redirect) finishGoogleRedirect(redirect);
 
   if (action) {
     history.replaceState(null, '', location.pathname + location.hash);

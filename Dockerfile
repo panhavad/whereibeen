@@ -50,8 +50,9 @@ RUN sed -i 's/\r$//' /docker-entrypoint.d/40-runtime-config.sh \
  && chown 101:101 /usr/share/nginx/html/config.json
 USER 101
 
-# Google OAuth client ID is injected at runtime so one image works for any domain.
-ENV GOOGLE_CLIENT_ID=""
+# Google OAuth settings are injected at runtime so one image works for any domain.
+ENV GOOGLE_CLIENT_ID="" \
+    GOOGLE_REDIRECT_URI=""
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \

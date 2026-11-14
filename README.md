@@ -26,7 +26,7 @@ Requirements: Node.js 20.19+ (24 LTS recommended).
 
 ```bash
 npm install
-cp .env.example .env        # put your Google client ID in VITE_GOOGLE_CLIENT_ID
+cp .env.example .env        # put your Google client ID in VITE_GOOGLE_CLIENT_ID (+ optional VITE_GOOGLE_REDIRECT_URI)
 npm run dev                 # http://localhost:5173
 ```
 
@@ -58,9 +58,15 @@ press **Allow Gmail & scan**.
    and `.../auth/gmail.readonly`.
 5. **Clients → Create client → Web application**. Under **Authorized JavaScript origins** add every
    origin you serve from, e.g. `http://localhost:5173`, `http://localhost:8080`,
-   `https://travel.example.com`. No redirect URIs are needed.
-6. Copy the client ID (`…apps.googleusercontent.com`) into `VITE_GOOGLE_CLIENT_ID` (dev) or
-   `GOOGLE_CLIENT_ID` (Docker).
+   `https://travel.example.com`.
+6. Copy the client ID (`…apps.googleusercontent.com`) into `GOOGLE_CLIENT_ID` (Docker) or
+   `VITE_GOOGLE_CLIENT_ID` (dev) in `.env`.
+7. *Optional — redirect instead of pop-up:* set the callback URL in `GOOGLE_REDIRECT_URI` (Docker)
+   or `VITE_GOOGLE_REDIRECT_URI` (dev), e.g. `https://travel.example.com/auth/callback`, and add
+   the **exact same URL** under the client's **Authorized redirect URIs**. Sign-in and Gmail consent
+   then navigate to Google and come back to that URL (any path on the site works; a relative path
+   such as `/auth/callback` is resolved against the current origin). Leave it empty to keep the
+   pop-up flow, which needs no redirect URI.
 
 > `gmail.readonly` is a *restricted* scope. For personal use keep the app in Testing mode with test
 > users. Publishing it for everyone requires Google's verification and security assessment.
@@ -82,11 +88,12 @@ The file is parsed in a Web Worker on your device; re-importing replaces the pre
 
 The image is a static build served by unprivileged nginx (port **8080**) with security headers, a
 strict CSP, long-term caching for hashed assets, a `/healthz` endpoint, and SPA routing. The Google
-client ID is injected **at container start**, so one image works on any domain:
+client ID and callback URL are injected **at container start**, so one image works on any domain:
 
 ```bash
 docker build -t whereibeen .
-docker run -d -p 8080:8080 -e GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com whereibeen
+docker run -d -p 8080:8080 -e GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com \
+  -e GOOGLE_REDIRECT_URI=https://travel.example.com/auth/callback whereibeen
 ```
 
 Unit tests run inside the image build — a failing commit never produces an image.
@@ -95,55 +102,49 @@ Unit tests run inside the image build — a failing commit never produces an ima
 > your usual reverse proxy (Caddy, Traefik, nginx, Cloudflare Tunnel…) and add that HTTPS origin
 > to the OAuth client.
 
-### Auto-update on every git commit
+### Auto-update from git
 
-Pick one of the two modes.
+`docker-compose.yml` builds the image on your server and runs an `updater` sidecar that pulls new
+commits straight from your git repository — no container registry involved. Everything is
+configured in `.env`:
 
-#### A. GitHub Actions → GHCR → Watchtower (recommended)
-
-1. Push this repository to GitHub (default branch `main`).
-2. `.github/workflows/docker-publish.yml` runs on every push: tests → multi-arch build
-   (amd64/arm64) → pushes `ghcr.io/<owner>/<repo>` tagged `latest`, `1.0.0-build.<n>` and `sha-<commit>`
-   (plus `X.Y.Z` when you push a `vX.Y.Z` tag).
-3. On your server:
-
-   ```bash
-   cp .env.example .env    # set GOOGLE_CLIENT_ID and WHEREIBEEN_IMAGE=ghcr.io/<owner>/<repo>:latest
-   docker compose up -d
-   ```
-
-[Watchtower](https://github.com/nicholas-fedor/watchtower) (the maintained fork — the original
-`containrrr/watchtower` is archived and fails on Docker 29+) checks the registry every
-`WATCHTOWER_POLL_INTERVAL` seconds and restarts the app on the new image. Only containers labelled
-`com.centurylinklabs.watchtower.enable=true` are touched. For a private package, run
-`docker login ghcr.io` on the server and uncomment the `config.json` mount in `docker-compose.yml`.
-
-**Flow:** `git push` → CI (≈3–5 min) → Watchtower pulls within a minute → open tabs show
-*"A new version is ready"* → users get the new version.
-
-#### B. Self-hosted build + git watcher (no registry, no CI)
+| Variable | Purpose |
+| --- | --- |
+| `AUTO_UPDATE_GIT_URL` | HTTPS clone URL to pull from, e.g. `https://github.com/<owner>/<repo>.git` (empty = the checkout's `origin`) |
+| `AUTO_UPDATE_GIT_USERNAME` | Git username for a **private** repository |
+| `AUTO_UPDATE_GIT_TOKEN` | Personal access token for that user (GitHub: fine-grained token with read-only *Contents* on the repo) |
+| `AUTO_UPDATE_BRANCH` | Branch to deploy (default `main`) |
+| `AUTO_UPDATE_INTERVAL` | Seconds between checks (default `30`) |
+| `AUTO_UPDATE_FETCH` | `false` = only redeploy commits made directly in the checkout |
 
 ```bash
-git clone <your repo> whereibeen && cd whereibeen
-cp .env.example .env
-docker compose -f docker-compose.selfhost.yml up -d --build
+git clone https://github.com/<owner>/<repo>.git whereibeen && cd whereibeen
+cp .env.example .env    # Google settings + AUTO_UPDATE_GIT_* (username/token for a private repo)
+docker compose up -d --build
 ```
 
-The `updater` sidecar watches the checkout every `AUTO_UPDATE_INTERVAL` seconds. When `HEAD`
-changes — a commit made in that checkout, or new commits on `origin/<AUTO_UPDATE_BRANCH>` which it
-fetches and fast-forwards (`AUTO_UPDATE_FETCH=true`) — it rebuilds and restarts only the `web`
-service with the new version info. If the build or tests fail, the running version stays up.
+The updater checks `AUTO_UPDATE_GIT_URL` every `AUTO_UPDATE_INTERVAL` seconds. When there are new
+commits on `AUTO_UPDATE_BRANCH` it fast-forwards the checkout (a commit made directly in the checkout
+counts too), then rebuilds and restarts only the `web` service with the new version info. If the
+build or tests fail, the running version stays up. Open tabs then show *"A new version is ready"*.
 
 ```bash
 docker logs -f whereibeen-updater
-# [updater …] New commits on origin/main - fast-forwarding
+# [updater …] Watching /repo (branch main, every 30s, fetch: true from https://github.com/<owner>/<repo>.git, auth: token as <user>)
+# [updater …] New commits on main - fast-forwarding
 # [updater …] Deploying v1.0.0 build 13 (a1b2c3d): Add flight notes
 # [updater …] Live: v1.0.0 build 13
 ```
 
+The token is passed to git through an in-memory credential helper: it is never written to the
+checkout's git config, the remote URL, or the logs. It is visible to anyone who can run
+`docker inspect` on the host, so use a read-only token scoped to this repository.
+
 The updater mounts the Docker socket; run it only on hosts you control. Git runs as the owner of
 the checkout, so the host working copy never ends up with root-owned files.
 
+> `.github/workflows/docker-publish.yml` still runs the tests and publishes an image to GHCR on every
+> push. It is optional and not used by the git-based auto-update.
 ---
 
 ## Versioning
@@ -199,5 +200,3 @@ tests/                      Vitest unit tests
 - Countries: [Natural Earth](https://www.naturalearthdata.com/) (public domain)
 - Flag emoji on Windows: [Twemoji](https://github.com/jdecked/twemoji) via `country-flag-emoji-polyfill` (CC BY 4.0)
 - Globe: [globe.gl](https://github.com/vasturiano/globe.gl) / three.js · Animation: [GSAP](https://gsap.com) & [Lenis](https://lenis.darkroom.engineering)
-#   w h e r e i b e e n  
- 
