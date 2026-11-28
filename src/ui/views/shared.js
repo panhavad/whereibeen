@@ -4,6 +4,7 @@ import { openAbout, openIosInstallHint } from '../about.js';
 import { canInstall, hasUpdate, isIos, isStandalone, onPwaChange, promptInstall } from '../../pwa.js';
 import { escapeHtml } from '../../core/util.js';
 import { gsap } from '../motion.js';
+import { accountStatus } from '../account.js';
 
 export function footerHtml() {
   return `<footer class="footer">
@@ -76,24 +77,30 @@ export function bindUserMenu(root, app) {
   const open = () => {
     const p = app.profile();
     const units = app.units();
-    const modeLabel = p?.mode === 'demo' ? 'Demo mode' : p?.mode === 'local' ? 'Local only (no Google account)' : escapeHtml(p?.email || '');
+    const account = p?.mode === 'account';
+    const locked = account && (p.locked || p.mustChangePassword);
+    const off = locked ? ' disabled aria-disabled="true" title="Not available until your account is active"' : '';
+    const status = accountStatus(p);
+    const modeLabel = p?.mode === 'demo' ? 'Demo mode' : escapeHtml(p?.email || '');
     menu = document.createElement('div');
     menu.className = 'menu';
     menu.setAttribute('role', 'menu');
     menu.innerHTML = `
-      <div class="menu-head">${avatarHtml(p, 42)}<div><strong>${escapeHtml(p?.name || 'Traveller')}</strong><span>${modeLabel}</span></div></div>
-      <button class="menu-item" data-m="sources">${icons.layers} Sources & imports</button>
-      <button class="menu-item" data-m="add-flight">${icons.plane} Add a flight</button>
-      <button class="menu-item" data-m="add-place">${icons.pin} Add a place</button>
-      <button class="menu-item" data-m="units">${icons.globe} Distance in ${units === 'km' ? 'miles' : 'kilometres'}</button>
+      <div class="menu-head">${avatarHtml(p, 42)}<div><strong>${escapeHtml(p?.name || 'Traveller')}</strong><span>${modeLabel}</span>${account ? `<span class="chip ${status.tone} menu-status">${escapeHtml(status.label)}</span>` : ''}</div></div>
+      <button class="menu-item" data-m="sources"${off}>${icons.layers} Sources & imports</button>
+      <button class="menu-item" data-m="add-flight"${off}>${icons.plane} Add a flight</button>
+      <button class="menu-item" data-m="add-place"${off}>${icons.pin} Add a place</button>
+      <button class="menu-item" data-m="units"${off}>${icons.globe} Distance in ${units === 'km' ? 'miles' : 'kilometres'}</button>
       <div class="menu-sep"></div>
-      <button class="menu-item" data-m="export">${icons.download} Export backup</button>
-      <button class="menu-item" data-m="import">${icons.upload} Restore backup</button>
+      <button class="menu-item" data-m="export"${off}>${icons.download} Export backup</button>
+      <button class="menu-item" data-m="import"${off}>${icons.upload} Restore backup</button>
       ${canInstall() || (isIos() && !isStandalone()) ? `<button class="menu-item" data-m="install">${icons.install} Install app</button>` : ''}
       <button class="menu-item" data-m="about">${icons.info} About & updates${hasUpdate() ? ' <span class="chip chip-warn" style="margin-left:auto">New</span>' : ''}</button>
       <button class="menu-item" data-m="tour">${icons.help} Take the tour</button>
+      ${account ? `<div class="menu-sep"></div><button class="menu-item" data-m="security">${icons.shield} Account & security</button>` : ''}
+      ${account && p.role === 'admin' ? `<button class="menu-item" data-m="admin">${icons.users} Administration</button><button class="menu-item" data-m="settings">${icons.settings} Settings</button>` : ''}
       <div class="menu-sep"></div>
-      <button class="menu-item danger" data-m="wipe">${icons.trash} Delete all my data</button>
+      <button class="menu-item danger" data-m="wipe"${off}>${icons.trash} Delete all my data</button>
       <button class="menu-item" data-m="signout">${icons.logout} ${p?.mode === 'demo' ? 'Exit demo' : 'Sign out'}</button>
       <div class="menu-version"><span>${escapeHtml(VERSION_LONG)}</span><span>${escapeHtml(buildDateLabel())}</span></div>`;
     wrap.appendChild(menu);

@@ -47,12 +47,19 @@ describe('no emoji in the UI', () => {
     expect(iconSvg('trash')).toBe(icons.trash);
   });
 
-  it('gives every form field a leading icon', () => {
-    const forms = readFileSync(join(ROOT, 'src/ui/forms.js'), 'utf8');
-    const fields = [...forms.matchAll(/<(input|select|textarea)\b[^>]*\bid="([^"]+)"/g)].map((m) => m[2]);
-    expect(fields.length).toBeGreaterThan(10);
-    for (const id of fields) {
-      expect(forms, id).toMatch(new RegExp(`<div class="input-wrap[^"]*">\\$\\{icons\\.\\w+\\}<(input|select|textarea)\\b[^>]*\\bid="${id}"`));
+  it('gives every form field an icon', () => {
+    const files = ['src/ui/forms.js', 'src/ui/account.js', 'src/ui/views/login.js', 'src/ui/views/admin.js', 'src/ui/views/connect.js', 'src/ui/views/dashboard.js'];
+    let checked = 0;
+    for (const file of files) {
+      const src = readFileSync(join(ROOT, file), 'utf8');
+      for (const m of src.matchAll(/<(input|select|textarea)\b[^>]*>/g)) {
+        // Checkboxes (switch / review list) and the file dropzone carry their icon next to them.
+        if (/type="(checkbox|file|hidden)"/.test(m[0])) continue;
+        checked++;
+        const before = src.slice(Math.max(0, m.index - 40), m.index);
+        expect(before, `${file}: ${m[0].slice(0, 60)}`).toMatch(/\$\{icons(\.\w+|\[\w+\])\}$/);
+      }
     }
+    expect(checked).toBeGreaterThan(20);
   });
 });

@@ -1,10 +1,10 @@
 {
-  "numTotalTestSuites": 22,
-  "numPassedTestSuites": 22,
+  "numTotalTestSuites": 29,
+  "numPassedTestSuites": 29,
   "numFailedTestSuites": 0,
   "numPendingTestSuites": 0,
-  "numTotalTests": 50,
-  "numPassedTests": 50,
+  "numTotalTests": 70,
+  "numPassedTests": 70,
   "numFailedTests": 0,
   "numPendingTests": 0,
   "numTodoTests": 0,
@@ -24,7 +24,7 @@
     "updated": 0,
     "didUpdate": false
   },
-  "startTime": 1795882251835,
+  "startTime": 1795886680993,
   "success": true,
   "testResults": [
     {
@@ -36,7 +36,7 @@
           "fullName": "structured (schema.org) extraction reads JSON-LD FlightReservation with offsets",
           "status": "passed",
           "title": "reads JSON-LD FlightReservation with offsets",
-          "duration": 22.793099999998958,
+          "duration": 17.77890000000116,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -49,7 +49,7 @@
           "fullName": "structured (schema.org) extraction reads microdata and multi-leg @graph",
           "status": "passed",
           "title": "reads microdata and multi-leg @graph",
-          "duration": 38.28230000000076,
+          "duration": 58.043400000000474,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -62,7 +62,7 @@
           "fullName": "structured (schema.org) extraction flags cancelled reservations",
           "status": "passed",
           "title": "flags cancelled reservations",
-          "duration": 0.8260000000009313,
+          "duration": 0.9306999999989785,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -75,7 +75,7 @@
           "fullName": "heuristic extraction parses an airline e-ticket receipt with two legs",
           "status": "passed",
           "title": "parses an airline e-ticket receipt with two legs",
-          "duration": 12.374800000001414,
+          "duration": 15.641200000000026,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -88,7 +88,7 @@
           "fullName": "heuristic extraction parses Korean low-cost carrier confirmations",
           "status": "passed",
           "title": "parses Korean low-cost carrier confirmations",
-          "duration": 36.042199999999866,
+          "duration": 45.66619999999966,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -101,7 +101,7 @@
           "fullName": "heuristic extraction handles arrow routes, airline names and year inference",
           "status": "passed",
           "title": "handles arrow routes, airline names and year inference",
-          "duration": 2.117099999999482,
+          "duration": 1.7764999999999418,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -114,7 +114,7 @@
           "fullName": "heuristic extraction chains multi-leg arrows and drops the summary leg",
           "status": "passed",
           "title": "chains multi-leg arrows and drops the summary leg",
-          "duration": 1.064700000000812,
+          "duration": 1.1556000000000495,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -127,7 +127,7 @@
           "fullName": "heuristic extraction ignores marketing emails and aircraft types",
           "status": "passed",
           "title": "ignores marketing emails and aircraft types",
-          "duration": 0.42549999999937427,
+          "duration": 0.7142000000003463,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -140,7 +140,7 @@
           "fullName": "heuristic extraction marks cancellation emails",
           "status": "passed",
           "title": "marks cancellation emails",
-          "duration": 3.834600000000137,
+          "duration": 5.429200000000492,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -153,15 +153,15 @@
           "fullName": "htmlToText keeps table cells on their own lines and drops styles",
           "status": "passed",
           "title": "keeps table cells on their own lines and drops styles",
-          "duration": 12.534200000000055,
+          "duration": 17.55999999999949,
           "failureMessages": [],
           "meta": {},
           "tags": [],
           "benchmarks": []
         }
       ],
-      "startTime": 1795882264494,
-      "endTime": 1795882264625.5342,
+      "startTime": 1795886691748,
+      "endTime": 1795886691913.56,
       "status": "passed",
       "message": "",
       "name": "tests/flightParser.test.js"
@@ -175,7 +175,7 @@
           "fullName": "gmail helpers decodes multipart messages (base64url, UTF-8) and headers",
           "status": "passed",
           "title": "decodes multipart messages (base64url, UTF-8) and headers",
-          "duration": 6.292000000001281,
+          "duration": 4.5049999999992,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -188,15 +188,15 @@
           "fullName": "gmail helpers builds focused, union-able search queries",
           "status": "passed",
           "title": "builds focused, union-able search queries",
-          "duration": 1.8455999999987398,
+          "duration": 1.1406000000006316,
           "failureMessages": [],
           "meta": {},
           "tags": [],
           "benchmarks": []
         }
       ],
-      "startTime": 1795882264432,
-      "endTime": 1795882264440.8457,
+      "startTime": 1795886692945,
+      "endTime": 1795886692951.1406,
       "status": "passed",
       "message": "",
       "name": "tests/gmail.test.js"
@@ -210,7 +210,7 @@
           "fullName": "Google redirect sign-in is off unless GOOGLE_REDIRECT_URI is set, and resolves relative callback paths",
           "status": "passed",
           "title": "is off unless GOOGLE_REDIRECT_URI is set, and resolves relative callback paths",
-          "duration": 31.955799999999726,
+          "duration": 26.345800000000963,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -223,7 +223,7 @@
           "fullName": "Google redirect sign-in builds the Google authorization URL with the configured callback",
           "status": "passed",
           "title": "builds the Google authorization URL with the configured callback",
-          "duration": 4.139900000000125,
+          "duration": 4.0385000000005675,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -236,7 +236,7 @@
           "fullName": "Google redirect sign-in ignores normal page loads",
           "status": "passed",
           "title": "ignores normal page loads",
-          "duration": 2.924800000000687,
+          "duration": 2.5724999999983993,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -249,7 +249,7 @@
           "fullName": "Google redirect sign-in accepts a matching callback, strips the token from the URL and restores the route",
           "status": "passed",
           "title": "accepts a matching callback, strips the token from the URL and restores the route",
-          "duration": 5.686700000000201,
+          "duration": 4.474899999999252,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -262,7 +262,7 @@
           "fullName": "Google redirect sign-in rejects a callback whose state does not match",
           "status": "passed",
           "title": "rejects a callback whose state does not match",
-          "duration": 4.575199999999313,
+          "duration": 4.103800000000774,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -275,15 +275,15 @@
           "fullName": "Google redirect sign-in reports errors returned by Google and missing Gmail scope",
           "status": "passed",
           "title": "reports errors returned by Google and missing Gmail scope",
-          "duration": 4.1229999999995925,
+          "duration": 5.448599999999715,
           "failureMessages": [],
           "meta": {},
           "tags": [],
           "benchmarks": []
         }
       ],
-      "startTime": 1795882264296,
-      "endTime": 1795882264349.123,
+      "startTime": 1795886691883,
+      "endTime": 1795886691930.4485,
       "status": "passed",
       "message": "",
       "name": "tests/googleRedirect.test.js"
@@ -297,7 +297,7 @@
           "fullName": "flight metrics computes time-zone aware durations from local times",
           "status": "passed",
           "title": "computes time-zone aware durations from local times",
-          "duration": 10.045799999999872,
+          "duration": 7.100800000000163,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -310,7 +310,7 @@
           "fullName": "flight metrics handles overnight arrivals without an explicit day offset",
           "status": "passed",
           "title": "handles overnight arrivals without an explicit day offset",
-          "duration": 3.248399999999947,
+          "duration": 7.233200000000579,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -323,7 +323,7 @@
           "fullName": "flight metrics handles date-line crossings in both directions",
           "status": "passed",
           "title": "handles date-line crossings in both directions",
-          "duration": 2.9429999999997563,
+          "duration": 2.733299999999872,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -336,7 +336,7 @@
           "fullName": "flight metrics estimates durations when times are missing",
           "status": "passed",
           "title": "estimates durations when times are missing",
-          "duration": 1.3897999999999229,
+          "duration": 1.399199999999837,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -349,7 +349,7 @@
           "fullName": "merging treats nearby airports of the same city on the same day as duplicates",
           "status": "passed",
           "title": "treats nearby airports of the same city on the same day as duplicates",
-          "duration": 3.1656000000002678,
+          "duration": 1.6952000000001135,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -362,7 +362,7 @@
           "fullName": "merging enriches existing entries and respects dismissed ones",
           "status": "passed",
           "title": "enriches existing entries and respects dismissed ones",
-          "duration": 10.23640000000023,
+          "duration": 5.892700000000332,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -375,7 +375,7 @@
           "fullName": "places & stats labels connections as transit",
           "status": "passed",
           "title": "labels connections as transit",
-          "duration": 13.64639999999963,
+          "duration": 6.691799999999603,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -388,7 +388,7 @@
           "fullName": "places & stats builds visited places without transit cities",
           "status": "passed",
           "title": "builds visited places without transit cities",
-          "duration": 68.7822000000001,
+          "duration": 5.436799999999494,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -401,15 +401,15 @@
           "fullName": "places & stats computes headline stats",
           "status": "passed",
           "title": "computes headline stats",
-          "duration": 28.182700000000295,
+          "duration": 6.430899999999383,
           "failureMessages": [],
           "meta": {},
           "tags": [],
           "benchmarks": []
         }
       ],
-      "startTime": 1795882254727,
-      "endTime": 1795882254894.1826,
+      "startTime": 1795886683008,
+      "endTime": 1795886683053.431,
       "status": "passed",
       "message": "",
       "name": "tests/merge.test.js"
@@ -418,12 +418,12 @@
       "assertionResults": [
         {
           "ancestorTitles": [
-            "security: HTTP headers (nginx)"
+            "security: HTTP headers and caching (server/static.js)"
           ],
-          "fullName": "security: HTTP headers (nginx) sends a strict Content-Security-Policy",
+          "fullName": "security: HTTP headers and caching (server/static.js) sends a strict Content-Security-Policy",
           "status": "passed",
           "title": "sends a strict Content-Security-Policy",
-          "duration": 8.061799999999948,
+          "duration": 6.595299999999952,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -431,12 +431,12 @@
         },
         {
           "ancestorTitles": [
-            "security: HTTP headers (nginx)"
+            "security: HTTP headers and caching (server/static.js)"
           ],
-          "fullName": "security: HTTP headers (nginx) sets the standard hardening headers",
+          "fullName": "security: HTTP headers and caching (server/static.js) sets the standard hardening headers",
           "status": "passed",
           "title": "sets the standard hardening headers",
-          "duration": 0.9879000000000815,
+          "duration": 2.979899999999816,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -444,38 +444,12 @@
         },
         {
           "ancestorTitles": [
-            "security: HTTP headers (nginx)"
+            "security: HTTP headers and caching (server/static.js)"
           ],
-          "fullName": "security: HTTP headers (nginx) includes the security headers in every location block",
-          "status": "passed",
-          "title": "includes the security headers in every location block",
-          "duration": 1.3463999999999032,
-          "failureMessages": [],
-          "meta": {},
-          "tags": [],
-          "benchmarks": []
-        },
-        {
-          "ancestorTitles": [
-            "security: HTTP headers (nginx)"
-          ],
-          "fullName": "security: HTTP headers (nginx) never caches the HTML entry point, service worker or version metadata",
+          "fullName": "security: HTTP headers and caching (server/static.js) never caches the HTML entry point, service worker or version metadata",
           "status": "passed",
           "title": "never caches the HTML entry point, service worker or version metadata",
-          "duration": 1.6080000000001746,
-          "failureMessages": [],
-          "meta": {},
-          "tags": [],
-          "benchmarks": []
-        },
-        {
-          "ancestorTitles": [
-            "security: HTTP headers (nginx)"
-          ],
-          "fullName": "security: HTTP headers (nginx) listens on port 80 inside the container",
-          "status": "passed",
-          "title": "listens on port 80 inside the container",
-          "duration": 4.009799999999814,
+          "duration": 1.0477999999998246,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -485,10 +459,10 @@
           "ancestorTitles": [
             "security: container"
           ],
-          "fullName": "security: container runs nginx as an unprivileged user and gates the image on tests + audit",
+          "fullName": "security: container runs as an unprivileged user on port 80 and gates the image on tests + audit",
           "status": "passed",
-          "title": "runs nginx as an unprivileged user and gates the image on tests + audit",
-          "duration": 1.0109999999999673,
+          "title": "runs as an unprivileged user on port 80 and gates the image on tests + audit",
+          "duration": 1.4139000000000124,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -501,7 +475,7 @@
           "fullName": "security: container contains no auto-updater",
           "status": "passed",
           "title": "contains no auto-updater",
-          "duration": 1.1990000000000691,
+          "duration": 0.9851000000003296,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -514,7 +488,7 @@
           "fullName": "security: container compose builds locally, publishes no host ports and joins the external tunnel_net",
           "status": "passed",
           "title": "compose builds locally, publishes no host ports and joins the external tunnel_net",
-          "duration": 5.447100000000319,
+          "duration": 2.619299999999839,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -524,10 +498,10 @@
           "ancestorTitles": [
             "security: secrets and output encoding"
           ],
-          "fullName": "security: secrets and output encoding does not track .env files or private keys",
+          "fullName": "security: secrets and output encoding does not track .env files, databases or private keys",
           "status": "passed",
-          "title": "does not track .env files or private keys",
-          "duration": 742.0821000000001,
+          "title": "does not track .env files, databases or private keys",
+          "duration": 325.7037,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -540,7 +514,7 @@
           "fullName": "security: secrets and output encoding has no hard-coded credentials in source or deploy files",
           "status": "passed",
           "title": "has no hard-coded credentials in source or deploy files",
-          "duration": 440.1704,
+          "duration": 218.61439999999993,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -553,18 +527,323 @@
           "fullName": "security: secrets and output encoding escapes untrusted values in HTML templates",
           "status": "passed",
           "title": "escapes untrusted values in HTML templates",
-          "duration": 1.7328999999999724,
+          "duration": 1.184900000000198,
           "failureMessages": [],
           "meta": {},
           "tags": [],
           "benchmarks": []
         }
       ],
-      "startTime": 1795882254530,
-      "endTime": 1795882255739.733,
+      "startTime": 1795886681677,
+      "endTime": 1795886682240.1848,
       "status": "passed",
       "message": "",
       "name": "tests/security.test.js"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "TOTP"
+          ],
+          "fullName": "TOTP matches the RFC 6238 test vector",
+          "status": "passed",
+          "title": "matches the RFC 6238 test vector",
+          "duration": 7.62079999999969,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "accounts, approval and roles"
+          ],
+          "fullName": "accounts, approval and roles makes the very first user the administrator",
+          "status": "passed",
+          "title": "makes the very first user the administrator",
+          "duration": 251.06590000000006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "accounts, approval and roles"
+          ],
+          "fullName": "accounts, approval and roles registers later users as normal users that need approval",
+          "status": "passed",
+          "title": "registers later users as normal users that need approval",
+          "duration": 163.69920000000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "accounts, approval and roles"
+          ],
+          "fullName": "accounts, approval and roles lets the administrator approve, and blocks self-destructive admin actions",
+          "status": "passed",
+          "title": "lets the administrator approve, and blocks self-destructive admin actions",
+          "duration": 30.4708999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "accounts, approval and roles"
+          ],
+          "fullName": "accounts, approval and roles adds users with a temporary password that must be changed",
+          "status": "passed",
+          "title": "adds users with a temporary password that must be changed",
+          "duration": 407.41010000000006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "accounts, approval and roles"
+          ],
+          "fullName": "accounts, approval and roles resets passwords for other users and signs them out everywhere",
+          "status": "passed",
+          "title": "resets passwords for other users and signs them out everywhere",
+          "duration": 675.6979000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "accounts, approval and roles"
+          ],
+          "fullName": "accounts, approval and roles removes users",
+          "status": "passed",
+          "title": "removes users",
+          "duration": 144.48089999999956,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "accounts, approval and roles",
+            "expiration and license keys"
+          ],
+          "fullName": "accounts, approval and roles expiration and license keys locks an expired normal user but still lets them sign in",
+          "status": "passed",
+          "title": "locks an expired normal user but still lets them sign in",
+          "duration": 13.060900000000402,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "accounts, approval and roles",
+            "expiration and license keys"
+          ],
+          "fullName": "accounts, approval and roles expiration and license keys reactivates with a single-use license key of a custom duration",
+          "status": "passed",
+          "title": "reactivates with a single-use license key of a custom duration",
+          "duration": 41.41899999999987,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "accounts, approval and roles",
+            "expiration and license keys"
+          ],
+          "fullName": "accounts, approval and roles expiration and license keys lets the administrator renew directly without a key",
+          "status": "passed",
+          "title": "lets the administrator renew directly without a key",
+          "duration": 307.4545999999991,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "accounts, approval and roles",
+            "expiration and license keys"
+          ],
+          "fullName": "accounts, approval and roles expiration and license keys does not let a pending account use a license key",
+          "status": "passed",
+          "title": "does not let a pending account use a license key",
+          "duration": 200.6795000000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "accounts, approval and roles",
+            "two-factor authentication"
+          ],
+          "fullName": "accounts, approval and roles two-factor authentication enables 2FA with an authenticator code and requires it at sign-in",
+          "status": "passed",
+          "title": "enables 2FA with an authenticator code and requires it at sign-in",
+          "duration": 634.2280000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "accounts, approval and roles",
+            "two-factor authentication"
+          ],
+          "fullName": "accounts, approval and roles two-factor authentication lets the administrator reset a user’s 2FA",
+          "status": "passed",
+          "title": "lets the administrator reset a user’s 2FA",
+          "duration": 11.942699999999604,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "accounts, approval and roles",
+            "Google SSO settings and sign-in"
+          ],
+          "fullName": "accounts, approval and roles Google SSO settings and sign-in keeps the client secret write-only",
+          "status": "passed",
+          "title": "keeps the client secret write-only",
+          "duration": 17.548999999999978,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "accounts, approval and roles",
+            "Google SSO settings and sign-in"
+          ],
+          "fullName": "accounts, approval and roles Google SSO settings and sign-in signs in through the code flow and creates a pending user",
+          "status": "passed",
+          "title": "signs in through the code flow and creates a pending user",
+          "duration": 30.388100000000122,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "accounts, approval and roles",
+            "Google SSO settings and sign-in"
+          ],
+          "fullName": "accounts, approval and roles Google SSO settings and sign-in rejects unverified Google emails",
+          "status": "passed",
+          "title": "rejects unverified Google emails",
+          "duration": 8.44090000000051,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "accounts, approval and roles",
+            "Google SSO settings and sign-in"
+          ],
+          "fullName": "accounts, approval and roles Google SSO settings and sign-in resets credentials when Google proves ownership of a self-registered email (pre-hijacking)",
+          "status": "passed",
+          "title": "resets credentials when Google proves ownership of a self-registered email (pre-hijacking)",
+          "duration": 314.2053999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "security of the HTTP layer"
+          ],
+          "fullName": "security of the HTTP layer blocks cross-site and header-less mutations",
+          "status": "passed",
+          "title": "blocks cross-site and header-less mutations",
+          "duration": 6.932700000000295,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "security of the HTTP layer"
+          ],
+          "fullName": "security of the HTTP layer rate-limits password guessing",
+          "status": "passed",
+          "title": "rate-limits password guessing",
+          "duration": 1288.0512999999992,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "security of the HTTP layer"
+          ],
+          "fullName": "security of the HTTP layer cannot dodge rate limits with a spoofed X-Forwarded-For behind the proxy",
+          "status": "passed",
+          "title": "cannot dodge rate limits with a spoofed X-Forwarded-For behind the proxy",
+          "duration": 1426.7274000000007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "security of the HTTP layer"
+          ],
+          "fullName": "security of the HTTP layer ignores malformed cookies from other apps on the same host",
+          "status": "passed",
+          "title": "ignores malformed cookies from other apps on the same host",
+          "duration": 171.66580000000067,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "security of the HTTP layer"
+          ],
+          "fullName": "security of the HTTP layer sends security headers, no-store HTML and immutable assets; blocks path traversal",
+          "status": "passed",
+          "title": "sends security headers, no-store HTML and immutable assets; blocks path traversal",
+          "duration": 25.895000000000437,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1795886681835,
+      "endTime": 1795886688017.895,
+      "status": "passed",
+      "message": "",
+      "name": "tests/server.test.js"
     },
     {
       "assertionResults": [
@@ -575,7 +854,7 @@
           "fullName": "timeline formats detects every supported shape",
           "status": "passed",
           "title": "detects every supported shape",
-          "duration": 6.059499999999844,
+          "duration": 6.295799999999872,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -588,7 +867,7 @@
           "fullName": "timeline formats aggregates an Android export into cities and flights",
           "status": "passed",
           "title": "aggregates an Android export into cities and flights",
-          "duration": 747.2109999999998,
+          "duration": 313.7487000000001,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -601,7 +880,7 @@
           "fullName": "timeline formats reads iOS string-typed exports",
           "status": "passed",
           "title": "reads iOS string-typed exports",
-          "duration": 3.2003999999997177,
+          "duration": 2.9129000000002634,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -614,15 +893,15 @@
           "fullName": "timeline formats reads legacy Takeout with E7 coordinates and wrapped negatives",
           "status": "passed",
           "title": "reads legacy Takeout with E7 coordinates and wrapped negatives",
-          "duration": 8.087600000000293,
+          "duration": 4.633600000000115,
           "failureMessages": [],
           "meta": {},
           "tags": [],
           "benchmarks": []
         }
       ],
-      "startTime": 1795882254570,
-      "endTime": 1795882255336.0876,
+      "startTime": 1795886681933,
+      "endTime": 1795886682260.6335,
       "status": "passed",
       "message": "",
       "name": "tests/timeline.test.js"
@@ -636,7 +915,7 @@
           "fullName": "onboarding tour auto-starts once per user and screen, then stays dismissed",
           "status": "passed",
           "title": "auto-starts once per user and screen, then stays dismissed",
-          "duration": 7.899999999999636,
+          "duration": 8.39890000000014,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -649,7 +928,7 @@
           "fullName": "onboarding tour never auto-starts without a signed-in profile or for unknown screens",
           "status": "passed",
           "title": "never auto-starts without a signed-in profile or for unknown screens",
-          "duration": 0.926300000000083,
+          "duration": 0.7049999999999272,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -662,7 +941,7 @@
           "fullName": "onboarding tour survives corrupt or unavailable storage",
           "status": "passed",
           "title": "survives corrupt or unavailable storage",
-          "duration": 3.367399999999634,
+          "duration": 2.376900000000205,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -675,15 +954,15 @@
           "fullName": "onboarding tour only references icons that exist and ends with the replay hint",
           "status": "passed",
           "title": "only references icons that exist and ends with the replay hint",
-          "duration": 4.013300000000072,
+          "duration": 4.548799999999574,
           "failureMessages": [],
           "meta": {},
           "tags": [],
           "benchmarks": []
         }
       ],
-      "startTime": 1795882257328,
-      "endTime": 1795882257345.0132,
+      "startTime": 1795886684567,
+      "endTime": 1795886684583.5488,
       "status": "passed",
       "message": "",
       "name": "tests/tour.test.js"
@@ -697,7 +976,7 @@
           "fullName": "no emoji in the UI source, styles and HTML contain no emoji characters",
           "status": "passed",
           "title": "source, styles and HTML contain no emoji characters",
-          "duration": 1021.7946999999999,
+          "duration": 194.86889999999994,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -710,7 +989,7 @@
           "fullName": "no emoji in the UI renders country flags as SVG images instead of emoji",
           "status": "passed",
           "title": "renders country flags as SVG images instead of emoji",
-          "duration": 24.233900000000176,
+          "duration": 2.103599999999915,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -723,7 +1002,7 @@
           "fullName": "no emoji in the UI falls back to a default icon for unknown icon names (no raw text/HTML injection)",
           "status": "passed",
           "title": "falls back to a default icon for unknown icon names (no raw text/HTML injection)",
-          "duration": 3.056799999999839,
+          "duration": 0.9428000000002612,
           "failureMessages": [],
           "meta": {},
           "tags": [],
@@ -733,18 +1012,18 @@
           "ancestorTitles": [
             "no emoji in the UI"
           ],
-          "fullName": "no emoji in the UI gives every form field a leading icon",
+          "fullName": "no emoji in the UI gives every form field an icon",
           "status": "passed",
-          "title": "gives every form field a leading icon",
-          "duration": 67.29899999999998,
+          "title": "gives every form field an icon",
+          "duration": 20.316400000000158,
           "failureMessages": [],
           "meta": {},
           "tags": [],
           "benchmarks": []
         }
       ],
-      "startTime": 1795882254499,
-      "endTime": 1795882255617.299,
+      "startTime": 1795886681697,
+      "endTime": 1795886681915.3164,
       "status": "passed",
       "message": "",
       "name": "tests/ui.test.js"

@@ -25,6 +25,13 @@ export const TOURS = {
     { icon: 'globe', target: ['.connect-cta [data-act="globe"]'], title: 'Open your globe', text: 'When you are ready, open the globe to see your stats, flight log and passport.' },
     { icon: 'help', target: ['[data-act="tour"]', '[data-user]'], title: 'Replay this tour anytime', text: 'The help button and the account menu ("Take the tour") bring this guide back whenever you need it.' },
   ],
+  admin: [
+    { icon: 'settings', title: 'Administration', text: 'Approve new accounts, manage users, generate license keys and configure Google sign-in. A quick tour of the console.' },
+    { icon: 'users', target: ['[data-tab="users"]'], title: 'Users', text: 'New sign-ups wait here for approval. Manage opens expiration, renewal, password and two-factor resets, roles and removal.' },
+    { icon: 'key', target: ['[data-tab="licenses"]'], title: 'License keys', text: 'Generate single-use keys with any duration. Expired users enter a key to reactivate their own account.' },
+    { icon: 'settings', target: ['[data-tab="settings"]'], title: 'Settings', text: 'Add the Google OAuth client ID and secret here to enable Google single sign-on. The secret is stored encrypted on the server.' },
+    { icon: 'help', target: ['[data-act="tour"]', '[data-user]'], title: 'Replay this tour anytime', text: 'The help button and "Take the tour" in the account menu bring this guide back.' },
+  ],
 };
 
 /* ------------------------------------------------------------ persistence */
@@ -224,7 +231,7 @@ export function startTour(view, { profile, onFinish } = {}) {
 export function autoStartTour(view, profile, { delay = 1600, isConnected = () => true } = {}) {
   if (!shouldAutoStartTour(profile, view)) return null;
   const timer = setTimeout(() => {
-    if (!isConnected() || isTourActive() || document.querySelector('.modal-layer')) return;
+    if (!isConnected() || isTourActive() || document.querySelector('.modal-layer') || document.body.classList.contains('account-locked')) return;
     startTour(view, { profile });
   }, delay);
   return () => clearTimeout(timer);

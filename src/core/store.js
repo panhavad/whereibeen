@@ -313,6 +313,30 @@ export async function replaceAllData(data) {
   emit({ type: 'data' });
 }
 
+/**
+ * First sign-in of an account in this browser: take over travel data saved before accounts
+ * existed (the old local-only log or an old Google-profile log), so nothing is lost.
+ */
+export async function adoptLegacyData(keys) {
+  if (hasAnyData()) return false;
+  for (const key of keys) {
+    if (!key || key === dataKey()) continue;
+    let old = null;
+    try {
+      old = await get(key);
+    } catch {
+      return false;
+    }
+    if (old && (old.flights?.length || old.places?.length)) {
+      await set(dataKey(), old);
+      await del(key);
+      await loadData();
+      return true;
+    }
+  }
+  return false;
+}
+
 export async function wipeData() {
   await del(dataKey());
   store.data = emptyData();

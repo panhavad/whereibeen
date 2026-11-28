@@ -61,7 +61,10 @@ const total = {
   failed: results.numFailedTests,
   skipped: results.numPendingTests + (results.numTodoTests || 0),
 };
-const ok = results.success && total.failed === 0 && auditBlocking === 0;
+const testsOk = vitest.status === 0 && results.success && total.failed === 0 && results.numTotalTestSuites > 0;
+// The audit needs the npm registry; when it is unreachable the report is INCOMPLETE, not PASS.
+const verdict = !testsOk || auditBlocking > 0 ? 'FAIL' : auditBlocking === null ? 'INCOMPLETE' : 'PASS';
+const ok = verdict === 'PASS';
 
 const SUITES = {
   'tests/flightParser.test.js': 'Gmail flight extraction (schema.org + multilingual text)',
@@ -71,14 +74,15 @@ const SUITES = {
   'tests/timeline.test.js': 'Google Maps Timeline import',
   'tests/tour.test.js': 'Onboarding tour (first-login + replay)',
   'tests/ui.test.js': 'No-emoji UI, SVG flags, input icons',
-  'tests/security.test.js': 'Security: headers/CSP, container, secrets, escaping',
+  'tests/security.test.js': 'Security: CSP/headers, cache policy, container, secrets, escaping',
+  'tests/server.test.js': 'Accounts API: first admin, approval, roles, 2FA, licenses, expiry, Google SSO, CSRF, rate limits',
 };
 
 const md = `# Test report
 
 | | |
 | --- | --- |
-| **Result** | ${ok ? 'PASS' : 'FAIL'} |
+| **Result** | ${verdict} |
 | **App version** | v${pkg.version} · build ${git(['rev-list', '--count', 'HEAD']) || '?'} · ${git(['rev-parse', '--short', 'HEAD']) || 'dev'} |
 | **Generated** | ${new Date().toISOString()} |
 | **Node.js** | ${process.version} |
@@ -95,10 +99,11 @@ ${files.map((f) => `| \`${f.file}\` | ${SUITES[f.file] || ''} | ${f.passed} | ${
 
 ## Security testing
 
-- **Static checks** (\`tests/security.test.js\`): Content-Security-Policy and hardening headers on every nginx location, no-store caching for HTML / service worker / version metadata, nginx on port 80 as an unprivileged user, no auto-updater, compose builds locally with no published host ports on the external \`tunnel_net\` network, no tracked \`.env\` files / private keys / hard-coded credentials, HTML output escaping.
+- **Static checks** (\`tests/security.test.js\`): strict Content-Security-Policy and hardening headers from the Node server, no-store caching for HTML / service worker / version metadata, port 80 as an unprivileged user, a single base image, no auto-updater, compose builds locally with no published host ports on the external \`tunnel_net\` network, no tracked \`.env\` files / databases / private keys / hard-coded credentials, HTML output escaping.
+- **Live API checks** (\`tests/server.test.js\`): first-user-admin rule, approval gating, admin-only endpoints, last-admin protection, password reset revoking sessions, 2FA with replay protection and single-use recovery codes, single-use license keys stored as hashes (not usable by pending or non-expiring accounts), write-only encrypted Google client secret, OAuth state binding, account pre-hijacking protection, CSRF blocking, login rate limiting that a spoofed X-Forwarded-For cannot bypass, malformed cookies, path traversal.
 - **Dependency audit**: \`npm audit --omit=dev --audit-level=high\` (also runs in CI and inside the Docker build; a high or critical finding blocks the image).
 ${files.some((f) => f.failures.length) ? `\n## Failures\n\n${files.flatMap((f) => f.failures.map((x) => `- \`${f.file}\` ${x}`)).join('\n')}\n` : ''}`;
 
 writeFileSync(join(OUT, 'TEST_REPORT.md'), md);
-console.log(`\nReport written to ${relative(ROOT, join(OUT, 'TEST_REPORT.md'))} — ${ok ? 'PASS' : 'FAIL'}`);
-process.exit(ok ? 0 : 1);
+console.log(`\nReport written to ${relative(ROOT, join(OUT, 'TEST_REPORT.md'))} — ${verdict}`);
+process.exit(ok ? 0 : verdict === 'INCOMPLETE' ? 2 : 1);

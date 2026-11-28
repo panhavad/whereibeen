@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { execSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -11,6 +11,26 @@ const FLAG_DIR = fileURLToPath(new URL('./node_modules/flag-icons/flags/4x3/', i
 const FLAG_CODES = readdirSync(FLAG_DIR)
   .filter((f) => /^[a-z]{2}\.svg$/.test(f))
   .map((f) => f.slice(0, 2));
+
+/**
+ * Development: mount the account / admin API (server/app.js) inside the Vite dev server, so
+ * `npm run dev` runs the whole app in one process. Data lives in ./data (git-ignored).
+ */
+function apiPlugin() {
+  return {
+    name: 'whereibeen-api',
+    apply: 'serve',
+    async configureServer(server) {
+      const { createApp } = await import('./server/app.js');
+      const env = { ...process.env, ...loadEnv(server.config.mode, process.cwd(), '') };
+      const api = createApp({ dataDir: fileURLToPath(new URL('./data/', import.meta.url)), dbPath: fileURLToPath(new URL('./data/dev.db', import.meta.url)), env });
+      server.middlewares.use((req, res, next) => {
+        api.handle(req, res).then((handled) => !handled && next(), next);
+      });
+      server.httpServer?.once('close', () => api.close());
+    },
+  };
+}
 
 function flagsPlugin() {
   return {
@@ -60,6 +80,7 @@ export default defineConfig({
     __FLAG_CODES__: JSON.stringify(FLAG_CODES),
   },
   plugins: [
+    apiPlugin(),
     flagsPlugin(),
     {
       name: 'whereibeen-version-json',
@@ -107,7 +128,7 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/config\.json$/, /^\/version\.json$/, /^\/healthz$/, /^\/data\//, /^\/flags\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/config\.json$/, /^\/version\.json$/, /^\/healthz$/, /^\/data\//, /^\/flags\//],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
@@ -121,7 +142,7 @@ export default defineConfig({
             options: { cacheName: 'wib-geo-data', expiration: { maxEntries: 4 } },
           },
           {
-            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname === '/config.json',
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname === '/api/config',
             handler: 'NetworkFirst',
             options: { cacheName: 'wib-runtime-config', networkTimeoutSeconds: 4 },
           },
@@ -153,5 +174,10 @@ export default defineConfig({
     // Most suites are pure logic; files that need a DOM opt in with `@vitest-environment jsdom`.
     environment: 'node',
     include: ['tests/**/*.test.js'],
+    // Keep runs stable on small machines / CI runners (worker start-up and fs scans can be slow;
+    // thread workers tolerate jsdom's slow first load better than forked processes).
+    pool: 'threads',
+    maxWorkers: '50%',
+    testTimeout: 30000,
   },
 });

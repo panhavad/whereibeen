@@ -1,10 +1,15 @@
 import { store, setProfile, replaceAllData, setSetting, exportBackup, importBackup, wipeData, hasAnyData } from './core/store.js';
-import { consumeRedirectResult, fetchUserInfo, friendlyAuthMessage, isGoogleConfigured, signIn, signOut } from './auth/google.js';
+import { consumeRedirectResult, friendlyAuthMessage, isGoogleConfigured, signOut } from './auth/google.js';
+import { getConfig, loadConfig } from './core/config.js';
+import { apiPost } from './core/api.js';
+import { applyUser, isAccount, isAdmin, isLocked, syncLockClass } from './core/session.js';
 import { buildDemoData } from './data/demo.js';
 import { download } from './core/util.js';
 import { renderLanding } from './ui/views/landing.js';
+import { renderLogin } from './ui/views/login.js';
 import { renderConnect } from './ui/views/connect.js';
 import { renderDashboard } from './ui/views/dashboard.js';
+import { renderAdmin } from './ui/views/admin.js';
 import { pageTransition, ScrollTrigger, gsap, REDUCED } from './ui/motion.js';
 import { openFlightForm, openPlaceForm } from './ui/forms.js';
 import { startGmailScan } from './ui/scan.js';
@@ -12,6 +17,7 @@ import { importTimelineFiles } from './ui/timelineImport.js';
 import { closeAllModals, confirmDialog, openModal } from './ui/modal.js';
 import { toast, toastError } from './ui/toast.js';
 import { icons } from './ui/icons.js';
+import { openAccountSecurity, openForcePasswordChange } from './ui/account.js';
 import { shouldAutoStartTour, startTour, stopTour } from './ui/tour.js';
 
 const root = document.getElementById('app');
@@ -19,15 +25,21 @@ let cleanups = [];
 let currentView = null;
 let lastOrigin = null;
 
-const VIEWS = { landing: renderLanding, connect: renderConnect, globe: renderDashboard };
+const VIEWS = { landing: renderLanding, login: renderLogin, connect: renderConnect, globe: renderDashboard, admin: renderAdmin };
+const ROUTES = ['connect', 'globe', 'login', 'admin'];
+// Actions that change travel data or use features: blocked while an account is locked.
+const LOCKED_ACTIONS = new Set(['sources', 'add-flight', 'add-place', 'units', 'export', 'import', 'wipe']);
 
 function routeFromHash() {
   const h = location.hash.replace(/^#\/?/, '').split('?')[0];
-  return ['connect', 'globe'].includes(h) ? h : '';
+  return ROUTES.includes(h) ? h : '';
 }
 
 function resolve(route) {
+  if (route === 'login' && (!store.profile || store.profile.mode === 'demo')) return 'login';
   if (!store.profile) return 'landing';
+  if (route === 'login') return hasAnyData() ? 'globe' : 'connect';
+  if (route === 'admin' && !isAdmin()) return 'globe';
   if (route) return route;
   return hasAnyData() ? 'globe' : 'connect';
 }
@@ -35,7 +47,9 @@ function resolve(route) {
 async function render(route, { force = false } = {}) {
   const view = resolve(route);
   const wanted = view === 'landing' ? '#/' : `#/${view}`;
-  if (location.hash !== wanted && !(view === 'landing' && !location.hash)) {
+  // Keep one-shot query values for the login (SSO error / MFA) and admin (tab) screens.
+  const keepQuery = (view === 'login' || view === 'admin') && location.hash.startsWith(wanted);
+  if (!keepQuery && location.hash !== wanted && !(view === 'landing' && !location.hash)) {
     const params = new URLSearchParams(location.search);
     params.delete('action');
     const qs = params.toString();
@@ -49,33 +63,49 @@ async function render(route, { force = false } = {}) {
     stopTour();
     ScrollTrigger.getAll().forEach((t) => t.kill());
     closeAllModals();
+    syncLockClass();
     // A fresh host per view drops every listener the previous view attached to it.
     const host = document.createElement('div');
     host.className = 'view';
     root.replaceChildren(host);
     currentView = view;
     VIEWS[view](host, app);
+    if (isAccount() && store.profile.mustChangePassword) openForcePasswordChange(app);
   };
   if (currentView === null) draw();
   else await pageTransition(draw, lastOrigin);
   lastOrigin = null;
 }
 
+function lockedToast() {
+  const p = store.profile;
+  if (p?.mustChangePassword) return openForcePasswordChange(app);
+  toast({
+    type: 'error',
+    title: p?.lockReason === 'pending' ? 'Waiting for administrator approval' : 'Your account has expired',
+    message: p?.lockReason === 'pending' ? 'You can use WhereIBeen once an administrator approves your account.' : 'Enter a license key or ask your administrator to renew your account.',
+    icon: 'lock',
+  });
+}
+
+/** Wraps a feature so it does nothing (except explain why) while the account is locked. */
+const guard = (fn) => (...args) => (isLocked() ? lockedToast() : fn(...args));
+
 function openSetupModal() {
-  openModal({
-    title: 'Connect Google sign-in',
-    subtitle: 'This deployment does not have a Google OAuth client ID yet.',
+  const admin = isAdmin();
+  const modal = openModal({
+    title: 'Connect Google',
+    subtitle: 'This deployment does not have a Google OAuth client yet.',
     width: 560,
-    body: `<p class="muted">Whoever hosts WhereIBeen needs to create a free OAuth client in Google Cloud and pass its ID:</p>
-      <ul class="privacy-list">
-        <li>Docker: <code class="mono">GOOGLE_CLIENT_ID=… docker compose up -d</code></li>
-        <li>Local dev: put <code class="mono">VITE_GOOGLE_CLIENT_ID=…</code> in <code class="mono">.env</code></li>
-      </ul>
-      <p class="muted">Meanwhile you can explore the demo, or use WhereIBeen without an account (Timeline import + manual entries).</p>`,
-    footer: `<button class="btn btn-ghost" data-close>Close</button><button class="btn btn-glass" data-local>Use without account</button><button class="btn btn-primary" data-demo>${icons.play} Explore demo</button>`,
-  }).el.addEventListener('click', (e) => {
-    if (e.target.closest('[data-demo]')) app.startDemo();
-    if (e.target.closest('[data-local]')) app.continueLocal();
+    body: `<p class="muted">${admin ? 'Add the client ID and secret of a Google OAuth web client in Administration → Settings. It enables Google single sign-on and read-only Gmail scanning.' : 'Ask your administrator to add a Google OAuth client in Administration → Settings.'}</p>
+      <p class="muted">Meanwhile you can import your Maps Timeline or add trips by hand.</p>`,
+    footer: `<button class="btn btn-ghost" data-close>Close</button>${admin ? `<button class="btn btn-primary" data-settings>${icons.settings} Open settings</button>` : ''}`,
+  });
+  modal.el.addEventListener('click', (e) => {
+    if (e.target.closest('[data-settings]')) {
+      modal.close();
+      app.menuAction('settings');
+    }
   });
 }
 
@@ -108,24 +138,11 @@ function openAddChooser() {
   });
 }
 
-async function completeSignIn(profile, event) {
-  await setProfile(profile);
-  toast({ title: `Welcome, ${profile.givenName || profile.name}!`, message: 'Next: choose where WhereIBeen should look for your trips.', icon: 'user' });
-  app.navigate(hasAnyData() ? 'globe' : 'connect', event);
-}
-
-/** Continues whatever the user started before being redirected to Google (GOOGLE_REDIRECT_URI). */
-async function finishGoogleRedirect({ intent, error, accessToken }) {
-  if (intent.type === 'gmail') {
-    if (error) return toast({ type: 'error', title: 'Gmail not connected', message: friendlyAuthMessage(error), duration: 8000 });
-    return app.scanGmail({ since: intent.since || '', includePromotions: !!intent.includePromotions });
-  }
-  try {
-    if (error) throw error;
-    await completeSignIn(await fetchUserInfo(accessToken));
-  } catch (err) {
-    toast({ type: 'error', title: 'Sign-in failed', message: friendlyAuthMessage(err), duration: 8000 });
-  }
+/** Continues a Gmail scan the user started before being redirected to Google (GOOGLE_REDIRECT_URI). */
+async function finishGoogleRedirect({ intent, error }) {
+  if (intent.type !== 'gmail' || !isAccount()) return undefined;
+  if (error) return toast({ type: 'error', title: 'Gmail not connected', message: friendlyAuthMessage(error), duration: 8000 });
+  return app.scanGmail({ since: intent.since || '', includePromotions: !!intent.includePromotions });
 }
 
 function pickFiles(accept, multiple = false) {
@@ -151,19 +168,32 @@ export const app = {
     if (location.hash === target) render(route === 'landing' ? '' : route);
     else location.hash = target;
   },
+  /** Re-renders the current screen (e.g. after an account was unlocked). */
+  refresh() {
+    return render(routeFromHash(), { force: true });
+  },
 
-  async signInWithGoogle(event) {
-    if (!isGoogleConfigured()) return openSetupModal();
-    try {
-      await completeSignIn(await signIn(), event);
-    } catch (err) {
-      if (err.code !== 'popup_closed') toast({ type: 'error', title: 'Sign-in failed', message: friendlyAuthMessage(err), duration: 8000 });
-    }
+  /** Called by the login screen after password / 2FA / registration succeeded. */
+  async completeSignIn(user, event) {
+    const profile = await applyUser(user);
+    loadConfig();
+    const first = profile.givenName || profile.name;
+    if (profile.lockReason === 'pending') toast({ title: `Welcome, ${first}`, message: 'Your account is waiting for administrator approval.', icon: 'clock', duration: 7000 });
+    else if (profile.lockReason === 'expired') toast({ title: `Welcome back, ${first}`, message: 'Your account has expired. Enter a license key to reactivate it.', icon: 'key', duration: 7000 });
+    else toast({ title: `Welcome, ${first}!`, message: profile.role === 'admin' ? 'You are signed in as an administrator.' : 'Choose where WhereIBeen should look for your trips.', icon: 'user' });
+    app.navigate(hasAnyData() ? 'globe' : 'connect', event);
+  },
+
+  /** Google single sign-on runs on the server (authorization code flow). */
+  signInWithGoogle(event) {
+    if (getConfig().googleSso) location.assign('/api/auth/google/start');
+    else app.navigate('login', event);
   },
 
   async startDemo(event) {
     try {
       await setProfile({ sub: 'demo', name: 'Alex Rivera', givenName: 'Alex', mode: 'demo' });
+      syncLockClass();
       if (!hasAnyData()) {
         const demo = await buildDemoData();
         await replaceAllData({ flights: demo.flights, places: demo.places, sources: {}, dismissed: [], settings: { units: 'km' } });
@@ -177,26 +207,34 @@ export const app = {
     }
   },
 
-  async continueLocal(event) {
-    await setProfile({ sub: 'local', name: 'Traveller', givenName: 'Traveller', mode: 'local' });
-    app.navigate(hasAnyData() ? 'globe' : 'connect', event);
+  /** Accounts replaced the old "use without an account" mode. */
+  continueLocal(event) {
+    app.navigate('login', event);
   },
 
-  scanGmail(options = {}) {
-    if (!isGoogleConfigured()) return openSetupModal();
+  scanGmail: guard((options = {}) => {
     if (store.profile?.mode === 'demo') {
       toast({ title: 'Sign in to scan your own Gmail', message: 'The demo uses sample data.', icon: 'lock' });
-      return app.signInWithGoogle();
+      return app.navigate('login');
     }
-    startGmailScan({ ...options, onDone: () => app.navigate('globe') });
-  },
+    if (!isGoogleConfigured()) return openSetupModal();
+    return startGmailScan({ ...options, onDone: () => app.navigate('globe') });
+  }),
 
-  openAddChooser,
+  openAddChooser: guard(openAddChooser),
 
   async menuAction(action) {
+    if (LOCKED_ACTIONS.has(action) && isLocked()) return lockedToast();
     switch (action) {
       case 'tour':
         return startTour(currentView, { profile: store.profile });
+      case 'security':
+        return isAccount() ? openAccountSecurity(app) : undefined;
+      case 'admin':
+        return app.navigate('admin');
+      case 'settings':
+        location.hash = '#/admin?tab=settings';
+        return currentView === 'admin' ? app.refresh() : undefined;
       case 'sources':
         return app.navigate('connect');
       case 'add-flight':
@@ -235,9 +273,11 @@ export const app = {
       }
       case 'signout': {
         const wasDemo = store.profile?.mode === 'demo';
+        if (isAccount()) await apiPost('/api/auth/logout').catch(() => {});
         signOut();
         await setProfile(null);
-        toast({ title: wasDemo ? 'Demo closed' : 'Signed out', message: wasDemo ? '' : 'Your data stays on this device until you delete it.', icon: 'logout' });
+        syncLockClass();
+        toast({ title: wasDemo ? 'Demo closed' : 'Signed out', message: wasDemo ? '' : 'Your travel log stays on this device for your next sign-in.', icon: 'logout' });
         return app.navigate('landing');
       }
       default:
@@ -257,6 +297,6 @@ export function startApp() {
 
   if (action) {
     history.replaceState(null, '', location.pathname + location.hash);
-    if (store.profile) setTimeout(() => (action === 'add-place' ? openPlaceForm() : openFlightForm()), 900);
+    if (store.profile && !isLocked()) setTimeout(() => (action === 'add-place' ? openPlaceForm() : openFlightForm()), 900);
   }
 }

@@ -1,5 +1,6 @@
 import { brandMark, gmailLogo, icons, mapsLogo } from '../icons.js';
 import { footerHtml, bindChrome, bindUserMenu, tourButtonHtml, userButtonHtml } from './shared.js';
+import { bindLockBanner, lockBannerHtml } from '../account.js';
 import { autoStartTour } from '../tour.js';
 import { VERSION_SHORT } from '../../core/version.js';
 import { isGoogleConfigured } from '../../auth/google.js';
@@ -42,9 +43,9 @@ export function renderConnect(root, app) {
 
   let gmailNote = '';
   if (!configured) {
-    gmailNote = `<div class="setup-note">Google sign-in isn't configured on this deployment yet. Set <code>GOOGLE_CLIENT_ID</code> (Docker) or <code>VITE_GOOGLE_CLIENT_ID</code> (dev) — see the README. Timeline import and manual entries work without it.</div>`;
+    gmailNote = `<div class="setup-note">Google isn't configured on this deployment yet. ${p?.role === 'admin' ? 'Add the OAuth client ID and secret in <a href="#/admin?tab=settings">Administration → Settings</a>.' : 'Ask your administrator to add it in Settings.'} Timeline import and manual entries work without it.</div>`;
   } else if (demo) {
-    gmailNote = `<div class="setup-note">You're exploring the demo. Sign in with Google to scan your own inbox.</div>`;
+    gmailNote = `<div class="setup-note">You're exploring the demo. Sign in to scan your own inbox.</div>`;
   }
 
   root.innerHTML = `
@@ -57,6 +58,7 @@ export function renderConnect(root, app) {
       ${userButtonHtml(p)}
     </div>
   </header>
+  ${lockBannerHtml(p)}
   <main class="connect">
     <section class="connect-hero">
       <span class="eyebrow" data-intro><span class="eyebrow-badge">Sources</span> Connect what you're comfortable with</span>
@@ -126,6 +128,7 @@ export function renderConnect(root, app) {
 
   bindChrome(root, app);
   bindUserMenu(root, app);
+  bindLockBanner(root, app);
   bindDropzone(root.querySelector('[data-dropzone]'), { onDone: () => app.navigate('globe') });
 
   root.querySelector('[data-os]').addEventListener('click', (e) => {

@@ -5,7 +5,7 @@ import './styles/base.css';
 import './styles/components.css';
 import './styles/views.css';
 import { loadConfig } from './core/config.js';
-import { loadData } from './core/store.js';
+import { initSession } from './core/session.js';
 import { isGoogleConfigured, loadGis } from './auth/google.js';
 import { startCursor, startStarfield } from './ui/effects.js';
 import { initSmoothScroll } from './ui/motion.js';
@@ -19,7 +19,8 @@ initSmoothScroll();
 
 console.info(`%cWhereIBeen v${BUILD.version} · build ${BUILD.build} · ${BUILD.sha}`, 'color:#a78bfa;font-weight:700');
 
-await Promise.all([loadConfig(), loadData()]);
+await loadConfig();
+await initSession();
 if (isGoogleConfigured()) loadGis().catch(() => {});
 startApp();
 initPwa();

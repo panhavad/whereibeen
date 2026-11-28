@@ -656,6 +656,7 @@
   overflow: auto;
   overscroll-behavior: contain;
   display: grid;
+  grid-auto-rows: max-content;
   align-content: start;
   gap: 18px;
 }

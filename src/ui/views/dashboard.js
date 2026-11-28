@@ -14,6 +14,7 @@ import { openFlightDetails, openPlaceDetails } from '../details.js';
 import { isReplaying, startReplay, stopReplay } from '../replay.js';
 import { openShareCard } from '../share.js';
 import { toast } from '../toast.js';
+import { bindLockBanner, lockBannerHtml } from '../account.js';
 import { autoStartTour, shouldAutoStartTour } from '../tour.js';
 
 const PAGE = 24;
@@ -43,6 +44,7 @@ export function renderDashboard(root, app) {
       ${userButtonHtml(p)}
     </div>
   </header>
+  ${lockBannerHtml(p)}
   <main class="dash">
     <section id="globe" class="dash-hero">
       <div class="globe-slot" data-globe-slot></div>
@@ -115,6 +117,7 @@ export function renderDashboard(root, app) {
 
   bindChrome(root, app);
   bindUserMenu(root, app);
+  bindLockBanner(root, app);
 
   const $ = (s) => root.querySelector(s);
   const ui = { search: '', src: 'all', limit: PAGE, cityLimit: 24, newIds: new Set(), continentOf: () => null, stats: null, triggers: [] };

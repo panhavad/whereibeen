@@ -1,7 +1,6 @@
 import { getConfig } from '../core/config.js';
 
 export const GMAIL_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly';
-const PROFILE_SCOPES = 'openid email profile';
 const GIS_SRC = 'https://accounts.google.com/gsi/client';
 const GOOGLE_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const REDIRECT_KEY = 'whereibeen.oauth-redirect';
@@ -22,7 +21,7 @@ const FRIENDLY = {
   popup_failed_to_open: 'Your browser blocked the Google sign-in pop-up. Allow pop-ups for this site and try again.',
   access_denied: 'Permission was not granted.',
   scope_denied: 'Gmail access was not granted, so flights can’t be detected automatically.',
-  not_configured: 'Google sign-in is not configured for this deployment yet (missing GOOGLE_CLIENT_ID).',
+  not_configured: 'Google is not configured for this deployment yet. An administrator can add the OAuth client in Settings.',
   redirect_uri_mismatch: 'Google rejected the callback URL. Add GOOGLE_REDIRECT_URI to the OAuth client’s Authorized redirect URIs.',
   state_mismatch: 'The Google sign-in response could not be verified. Please try again.',
 };
@@ -169,26 +168,6 @@ function requestToken({ scope, prompt = '', hint, intent = { type: 'signin' } })
     });
     client.requestAccessToken();
   });
-}
-
-export async function fetchUserInfo(accessToken) {
-  const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: `Bearer ${accessToken}` } });
-  if (!res.ok) throw new AuthError('userinfo_failed', 'Could not read your Google profile.');
-  const u = await res.json();
-  return {
-    sub: u.sub,
-    name: u.name || u.email,
-    givenName: u.given_name || (u.name || '').split(' ')[0],
-    email: u.email,
-    picture: u.picture || '',
-    mode: 'google',
-  };
-}
-
-/** Step 1 — sign in with basic profile scopes only. */
-export async function signIn() {
-  const response = await requestToken({ scope: PROFILE_SCOPES, prompt: 'select_account' });
-  return fetchUserInfo(response.access_token);
 }
 
 export function hasGmailAccess() {

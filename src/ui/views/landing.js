@@ -4,6 +4,7 @@ import { buildLandingFlights, LANDING_ROUTES } from '../../data/demo.js';
 import { enhance, gsap, REDUCED, ScrollTrigger, splitReveal, TOUCH } from '../motion.js';
 import { footerHtml, bindChrome } from './shared.js';
 import { VERSION_SHORT } from '../../core/version.js';
+import { getConfig } from '../../core/config.js';
 
 const CODES = [...new Set(LANDING_ROUTES.flat())];
 
@@ -12,6 +13,7 @@ function flap(code) {
 }
 
 export function renderLanding(root, app) {
+  const sso = getConfig().googleSso;
   const marquee = [...CODES, ...CODES].map((c) => `<span class="marquee-item">${flap(c)}${icons.plane}</span>`).join('');
   root.innerHTML = `
   <header class="nav" data-nav>
@@ -19,7 +21,7 @@ export function renderLanding(root, app) {
     <div class="nav-actions">
       <button class="version-pill" data-act="about" title="About this version" aria-label="Version ${VERSION_SHORT}, about and updates">${VERSION_SHORT}</button>
       <button class="btn btn-ghost btn-sm hide-mobile" data-act="demo">Live demo</button>
-      <button class="btn btn-glass btn-sm" data-act="google">Sign in</button>
+      <button class="btn btn-glass btn-sm" data-act="login">${icons.user} Sign in</button>
     </div>
   </header>
   <main class="landing">
@@ -29,7 +31,7 @@ export function renderLanding(root, app) {
         <h1 class="hero-title" data-split>Every flight. Every city. <span class="grad-text">One living globe.</span></h1>
         <p class="hero-sub" data-intro>WhereIBeen finds the flight confirmations in your Gmail and the places in your Google Maps Timeline, then turns them into a breathtaking, interactive map of everywhere you've been.</p>
         <div class="hero-cta" data-intro>
-          <button class="btn btn-google btn-lg" data-act="google" data-magnetic="0.25">${googleLogo} Continue with Google</button>
+          ${sso ? `<button class="btn btn-google btn-lg" data-act="google" data-magnetic="0.25">${googleLogo} Continue with Google</button>` : `<button class="btn btn-primary btn-lg" data-act="register" data-magnetic="0.25">${icons.userPlus} Create an account</button>`}
           <button class="btn btn-glass btn-lg" data-act="demo" data-magnetic="0.25">${icons.play} Explore the demo</button>
         </div>
         <div class="hero-trust" data-intro>
@@ -37,7 +39,7 @@ export function renderLanding(root, app) {
           <span>${icons.mail} Read-only Gmail</span>
           <span>${icons.install} Installable app</span>
         </div>
-        <div data-intro><button class="btn btn-ghost btn-sm" data-act="local">Or start without an account ${icons.arrowRight}</button></div>
+        <div data-intro><button class="btn btn-ghost btn-sm" data-act="${sso ? 'register' : 'login'}">${sso ? 'Or create an account with email' : 'Already have an account? Sign in'} ${icons.arrowRight}</button></div>
       </div>
       <div class="hero-visual">
         <div class="globe-slot" data-globe-slot></div>
@@ -93,7 +95,7 @@ export function renderLanding(root, app) {
         <h2>Three steps to your <span class="grad-text">travel universe.</span></h2>
       </div>
       <div class="steps">
-        <article class="card step" data-reveal><span class="step-num">01</span><h3>Sign in with Google</h3><p>Only your name and photo at first. Nothing else until you say so.</p></article>
+        <article class="card step" data-reveal><span class="step-num">01</span><h3>Create your account</h3><p>Sign up with email or Google. An administrator activates new accounts; add an authenticator app for extra security.</p></article>
         <article class="card step" data-reveal><span class="step-num">02</span><h3>Grant what you're comfortable with</h3><p>Allow read-only Gmail to auto-detect flights, import your Maps Timeline, or simply add trips by hand.</p></article>
         <article class="card step" data-reveal><span class="step-num">03</span><h3>Watch your world light up</h3><p>Your globe, stats and passport build themselves. Install it as an app and keep it forever.</p></article>
       </div>
@@ -118,7 +120,7 @@ export function renderLanding(root, app) {
     <section class="section cta-final">
       <h2 data-reveal>Where have <span class="grad-text">you</span> been?</h2>
       <div class="hero-cta" data-reveal style="justify-content:center">
-        <button class="btn btn-primary btn-lg" data-act="google" data-magnetic>${icons.sparkles} Build my globe</button>
+        <button class="btn btn-primary btn-lg" data-act="register" data-magnetic>${icons.sparkles} Build my globe</button>
         <button class="btn btn-glass btn-lg" data-act="demo" data-magnetic>${icons.play} See a demo</button>
       </div>
     </section>
@@ -130,7 +132,8 @@ export function renderLanding(root, app) {
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'google') app.signInWithGoogle(e);
     else if (act === 'demo') app.startDemo(e);
-    else if (act === 'local') app.continueLocal(e);
+    else if (act === 'login') app.navigate('login', e);
+    else if (act === 'register') location.hash = '#/login?mode=register';
   });
 
   intro(root);

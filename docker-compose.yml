@@ -1,12 +1,13 @@
-﻿# The image is always built locally from this checkout (pull_policy: build), so compose
+# The image is always built locally from this checkout (pull_policy: build), so compose
 # never tries to pull an application image from a registry.
 #
 #   docker network create tunnel_net   # once per host, shared with your tunnel / reverse proxy
-#   cp .env.example .env               # fill in the Google settings
+#   cp .env.example .env               # optional: APP_SECRET, PUBLIC_URL, Google defaults
 #   docker compose up -d --build
 #
 # No ports are published on the host: the app listens on port 80 inside `tunnel_net`
 # and is reached by the tunnel / reverse proxy as http://whereibeen:80.
+# The first account that signs up becomes the administrator.
 name: whereibeen
 
 services:
@@ -26,15 +27,26 @@ services:
       - "80"
     environment:
       PORT: 80
+      DATA_DIR: /data
+      # Requests arrive through the tunnel / reverse proxy (X-Forwarded-Proto/Host/For).
+      TRUST_PROXY: "true"
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      APP_SECRET: ${APP_SECRET:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
-    # nginx runs as an unprivileged user; this lets it bind port 80 without extra capabilities.
+    volumes:
+      - whereibeen-data:/data
+    # The server runs as an unprivileged user; this lets it bind port 80 without extra capabilities.
     sysctls:
       net.ipv4.ip_unprivileged_port_start: 0
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     networks:
       - tunnel_net
+
+volumes:
+  whereibeen-data:
 
 networks:
   tunnel_net:
