@@ -1,11 +1,11 @@
 import { brandMark, icons } from '../icons.js';
-import { footerHtml, bindChrome, bindUserMenu, userButtonHtml } from './shared.js';
+import { footerHtml, bindChrome, bindUserMenu, tourButtonHtml, userButtonHtml } from './shared.js';
 import { setYear, store, subscribe } from '../../core/store.js';
 import { computeStats } from '../../core/stats.js';
 import { isUpcoming, sortFlights } from '../../core/flights.js';
 import { loadCountries } from '../../core/datasets.js';
 import { CONTINENTS } from '../../core/geo.js';
-import { countryName, escapeHtml, flagEmoji, formatDay, formatDistance, formatDuration, formatNumber, normalizeSearch } from '../../core/util.js';
+import { countryName, escapeHtml, flagHtml, formatDay, formatDistance, formatDuration, formatNumber, normalizeSearch } from '../../core/util.js';
 import { VERSION_SHORT } from '../../core/version.js';
 import { cityCardHtml, emptyHtml, passHtml, stampHtml } from '../components.js';
 import { flyTo, focusFlight, isAutoRotating, isInteractive, mountGlobe, onGlobe, setAutoRotate, setGlobeData, setGlobeOffset, setInteractive, setUnits, zoomBy } from '../globe.js';
@@ -14,6 +14,7 @@ import { openFlightDetails, openPlaceDetails } from '../details.js';
 import { isReplaying, startReplay, stopReplay } from '../replay.js';
 import { openShareCard } from '../share.js';
 import { toast } from '../toast.js';
+import { autoStartTour, shouldAutoStartTour } from '../tour.js';
 
 const PAGE = 24;
 
@@ -34,10 +35,11 @@ export function renderDashboard(root, app) {
       <button data-sec="passport">Passport</button>
     </nav>
     <div class="nav-actions">
-      <button class="version-pill hide-mobile" data-act="about" title="About this version">${VERSION_SHORT}</button>
+      <button class="version-pill" data-act="about" title="About this version" aria-label="Version ${VERSION_SHORT}, about and updates">${VERSION_SHORT}</button>
       <span class="chip chip-warn offline-pill">Offline</span>
       <button class="btn btn-glass btn-sm hide-mobile" data-act="sources">${icons.layers} Sources</button>
       <button class="btn btn-primary btn-sm hide-mobile" data-act="add">${icons.plus} Add</button>
+      ${tourButtonHtml()}
       ${userButtonHtml(p)}
     </div>
   </header>
@@ -136,7 +138,7 @@ export function renderDashboard(root, app) {
   onGlobe('point', (d) => {
     if (!d?.airport) return;
     flyTo({ lat: d.lat, lng: d.lng, altitude: 1.2 }, 1200);
-    toast({ title: `${d.airport.iata} · ${d.airport.city}`, message: `${d.airport.name} — ${d.airport.count} ${d.airport.count === 1 ? 'flight' : 'flights'}`, icon: flagEmoji(d.airport.cc), duration: 3500 });
+    toast({ title: `${d.airport.iata} · ${d.airport.city}`, message: `${d.airport.name} — ${d.airport.count} ${d.airport.count === 1 ? 'flight' : 'flights'}`, iconHtml: flagHtml(d.airport.cc), duration: 3500 });
   });
   onGlobe('globe', null);
   mountGlobe(slot, { interactive: !TOUCH }).then(() => {
@@ -160,7 +162,7 @@ export function renderDashboard(root, app) {
       const on = !isInteractive();
       setInteractive(on);
       e.target.closest('[data-g]').setAttribute('aria-pressed', String(on));
-      toast({ title: on ? 'Globe unlocked' : 'Globe locked', message: on ? 'Drag to spin the globe. Tap the globe button again to scroll the page.' : 'Swipe scrolls the page again.', icon: '🌐', duration: 2600 });
+      toast({ title: on ? 'Globe unlocked' : 'Globe locked', message: on ? 'Drag to spin the globe. Tap the globe button again to scroll the page.' : 'Swipe scrolls the page again.', icon: 'globe', duration: 2600 });
     }
   });
 
@@ -217,62 +219,62 @@ export function renderDashboard(root, app) {
         <linearGradient id="arc-grad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#38bdf8"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient>
       </defs></svg>
       <article class="card card-glow stat-card b-wide" data-reveal>
-        <div class="stat-label"><span class="ico">🛫</span> Distance flown</div>
+        <div class="stat-label"><span class="ico">${icons.takeoff}</span> Distance flown</div>
         <div class="stat-value"><span data-to="${Math.round(dist)}">0</span><small>${units}</small></div>
         <div class="stat-foot">That's <b>${s.earthLaps.toFixed(2)}×</b> around the Earth and <b>${(s.moonShare * 100).toFixed(1)}%</b> of the way to the Moon.</div>
-        <div class="moon-track" data-moon="${Math.min(1, s.moonShare).toFixed(4)}" style="--p:0"><span class="earth">🌍</span><span class="line"></span><span class="fill"></span><span class="rocket">🚀</span><span class="moon">🌕</span></div>
+        <div class="moon-track" data-moon="${Math.min(1, s.moonShare).toFixed(4)}" style="--p:0"><span class="earth">${icons.globe}</span><span class="line"></span><span class="fill"></span><span class="rocket">${icons.rocket}</span><span class="moon">${icons.moon}</span></div>
       </article>
       <article class="card card-glow stat-card b-third" data-reveal>
-        <div class="stat-label"><span class="ico">⏱️</span> Time in the air</div>
+        <div class="stat-label"><span class="ico">${icons.clock}</span> Time in the air</div>
         <div class="stat-value"><span data-to="${Math.round(hours)}">0</span><small>hours</small></div>
         <div class="stat-foot">${hours >= 24 ? `= <b>${Math.floor(hours / 24)} days ${Math.round(hours % 24)} h</b> at cruising altitude` : 'Every minute counts.'}</div>
       </article>
       <article class="card card-glow stat-card b-quarter" data-reveal>
-        <div class="stat-label"><span class="ico">🌐</span> Countries</div>
+        <div class="stat-label"><span class="ico">${icons.flag}</span> Countries</div>
         <div class="ring-wrap">
           <svg class="ring" viewBox="0 0 104 104"><circle class="track" cx="52" cy="52" r="44"/><circle class="bar" cx="52" cy="52" r="44" stroke-dasharray="${circumference}" stroke-dashoffset="${circumference}" data-ring="${(circumference * (1 - worldPct / 100)).toFixed(1)}"/></svg>
           <div><div class="stat-value"><span data-to="${s.countries.length}">0</span></div><div class="stat-foot">${worldPct.toFixed(1)}% of the world</div></div>
         </div>
       </article>
       <article class="card card-glow stat-card b-quarter" data-reveal>
-        <div class="stat-label"><span class="ico">🏙️</span> Cities</div>
+        <div class="stat-label"><span class="ico">${icons.building}</span> Cities</div>
         <div class="stat-value"><span data-to="${s.places.length}">0</span></div>
-        <div class="stat-foot">${topCity ? `Most visited: <b>${flagEmoji(topCity.cc)} ${escapeHtml(topCity.name)}</b>` : 'Add places to grow this.'}</div>
+        <div class="stat-foot">${topCity ? `Most visited: <b>${flagHtml(topCity.cc)} ${escapeHtml(topCity.name)}</b>` : 'Add places to grow this.'}</div>
       </article>
       <article class="card card-glow stat-card b-quarter" data-reveal>
-        <div class="stat-label"><span class="ico">🛬</span> Airports</div>
+        <div class="stat-label"><span class="ico">${icons.landing}</span> Airports</div>
         <div class="stat-value"><span data-to="${s.airports.length}">0</span></div>
         <div class="stat-foot">${topAirport ? `Home base: <b>${escapeHtml(topAirport.airport.iata)}</b> · ${topAirport.count} visits` : '—'}</div>
       </article>
       <article class="card card-glow stat-card b-quarter" data-reveal>
-        <div class="stat-label"><span class="ico">🛩️</span> Airlines</div>
+        <div class="stat-label"><span class="ico">${icons.plane}</span> Airlines</div>
         <div class="stat-value"><span data-to="${s.airlines.length}">0</span></div>
         <div class="stat-foot">${topAirline ? `Favourite: <b>${escapeHtml(topAirline.airline?.name || topAirline.key)}</b> · ${topAirline.count}×` : '—'}</div>
       </article>
       <article class="card card-glow stat-card b-half" data-reveal>
-        <div class="stat-label"><span class="ico">🏆</span> Longest flight</div>
+        <div class="stat-label"><span class="ico">${icons.trophy}</span> Longest flight</div>
         ${longest ? `<div class="mini-route"><span>${escapeHtml(longest.from.iata)}</span>
           <svg viewBox="0 0 200 44" preserveAspectRatio="none"><path d="M4 40 Q100 -18 196 40" data-draw pathLength="1"/></svg><span>${escapeHtml(longest.to.iata)}</span></div>
           <div class="stat-foot"><b>${escapeHtml(longest.from.city)} → ${escapeHtml(longest.to.city)}</b> · ${formatDistance(longest.distanceKm, units)} · ${formatDuration(longest.durationMin)} · ${escapeHtml(formatDay(longest.date))}</div>`
         : '<div class="stat-foot">Your longest haul will show up here.</div>'}
       </article>
       <article class="card card-glow stat-card b-half" data-reveal>
-        <div class="stat-label"><span class="ico">📅</span> Flights per year</div>
+        <div class="stat-label"><span class="ico">${icons.calendar}</span> Flights per year</div>
         <div class="bars">${s.perYear.length ? s.perYear.slice(-10).map((y) => `<div class="bar-col ${store.ui.year === y.year ? 'is-active' : ''}"><div class="bar-fill-wrap"><div class="bar-fill" data-v="${y.flights}" style="--h:${((y.flights / maxYear) * 100).toFixed(1)}%"></div></div><span>${y.year}</span></div>`).join('') : '<p class="stat-foot">No flights yet.</p>'}</div>
       </article>
       <article class="card card-glow stat-card b-third" data-reveal>
-        <div class="stat-label"><span class="ico">🗺️</span> Continents</div>
+        <div class="stat-label"><span class="ico">${icons.map}</span> Continents</div>
         <div class="stat-value"><span data-to="${s.continents.length}">0</span><small>/ 7</small></div>
-        <div class="continents">${Object.entries(CONTINENTS).map(([code, c]) => `<span class="continent ${s.continents.includes(code) ? 'on' : ''}">${c.emoji} ${c.name}</span>`).join('')}</div>
+        <div class="continents">${Object.entries(CONTINENTS).map(([code, c]) => `<span class="continent ${s.continents.includes(code) ? 'on' : ''}">${icons[c.icon] || icons.globe} ${c.name}</span>`).join('')}</div>
       </article>
       <article class="card card-glow stat-card b-third" data-reveal>
-        <div class="stat-label"><span class="ico">🕒</span> Time zones crossed</div>
+        <div class="stat-label"><span class="ico">${icons.clock}</span> Time zones crossed</div>
         <div class="stat-value"><span data-to="${s.tzCrossed}">0</span><small>hours</small></div>
         <div class="stat-foot">${s.transits ? `Plus <b>${s.transits}</b> airport ${s.transits === 1 ? 'connection' : 'connections'} survived.` : 'Jet lag, earned.'}</div>
       </article>
       <article class="card card-glow stat-card b-third" data-reveal>
-        <div class="stat-label"><span class="ico">🔁</span> Favourite route</div>
-        ${topRoute ? `<div class="stat-value mono" style="font-size:clamp(1.6rem,3vw,2.4rem)">${escapeHtml(topRoute.from.iata)} ⇄ ${escapeHtml(topRoute.to.iata)}</div><div class="stat-foot">Flown <b>${topRoute.count}×</b> · ${escapeHtml(topRoute.from.city)} – ${escapeHtml(topRoute.to.city)}</div>` : '<div class="stat-foot">Fly a route twice to crown it.</div>'}
+        <div class="stat-label"><span class="ico">${icons.repeat}</span> Favourite route</div>
+        ${topRoute ? `<div class="stat-value mono" style="font-size:clamp(1.6rem,3vw,2.4rem)">${escapeHtml(topRoute.from.iata)} <span class="route-swap">${icons.swap}</span> ${escapeHtml(topRoute.to.iata)}</div><div class="stat-foot">Flown <b>${topRoute.count}×</b> · ${escapeHtml(topRoute.from.city)} – ${escapeHtml(topRoute.to.city)}</div>` : '<div class="stat-foot">Fly a route twice to crown it.</div>'}
       </article>`;
   }
 
@@ -331,7 +333,7 @@ export function renderDashboard(root, app) {
     const units = store.data.settings.units;
     if (!store.data.flights.length) {
       box.innerHTML = emptyHtml({
-        art: '🛫',
+        art: 'takeoff',
         title: 'No flights yet',
         text: 'Scan your Gmail for booking confirmations, import your Maps Timeline, or add a flight by hand.',
         actions: `<button class="btn btn-primary" data-act="sources">${icons.mail} Scan Gmail</button><button class="btn btn-glass" data-act="add-flight">${icons.plus} Add a flight</button>`,
@@ -358,7 +360,7 @@ export function renderDashboard(root, app) {
     }
     const card = (f) => passHtml(f, { units, isNew: ui.newIds.has(f.id) }).toString();
     box.innerHTML = `
-      ${upcoming.length ? `<div class="year-group"><div class="year-head"><h3>Upcoming</h3><span>${upcoming.length} ${upcoming.length === 1 ? 'trip' : 'trips'} ahead ✈</span></div><div class="pass-grid">${upcoming.map(card).join('')}</div></div>` : ''}
+      ${upcoming.length ? `<div class="year-group"><div class="year-head"><h3>Upcoming</h3><span>${upcoming.length} ${upcoming.length === 1 ? 'trip' : 'trips'} ahead</span></div><div class="pass-grid">${upcoming.map(card).join('')}</div></div>` : ''}
       ${[...groups.entries()].map(([y, fs]) => `<div class="year-group"><div class="year-head"><h3>${y}</h3><span>${yearTotals.get(y).n} flights · ${formatDistance(yearTotals.get(y).km, units)}</span></div><div class="pass-grid">${fs.map(card).join('')}</div></div>`).join('')}
       ${!list.length ? '<p class="muted" style="text-align:center;padding:40px 0">No flights match your filters.</p>' : ''}
       ${past.length > ui.limit ? `<div style="display:grid;place-items:center;margin-top:10px"><button class="btn btn-glass" data-more-flights>Show ${Math.min(PAGE, past.length - ui.limit)} more of ${past.length - ui.limit}</button></div>` : ''}`;
@@ -381,15 +383,15 @@ export function renderDashboard(root, app) {
   function renderPlaces(s) {
     const box = $('[data-places]');
     if (!s.places.length) {
-      box.innerHTML = emptyHtml({ art: '📍', title: 'No places yet', text: 'Places appear from your flights, your Google Maps Timeline, or the ones you add yourself.', actions: `<button class="btn btn-primary" data-act="add-place">${icons.plus} Add a place</button>` }).toString();
+      box.innerHTML = emptyHtml({ art: 'pin', title: 'No places yet', text: 'Places appear from your flights, your Google Maps Timeline, or the ones you add yourself.', actions: `<button class="btn btn-primary" data-act="add-place">${icons.plus} Add a place</button>` }).toString();
       return;
     }
     const maxVisits = Math.max(...s.countries.map((c) => c.visits), 1);
     box.innerHTML = `
       <div class="places-layout">
         <div class="card" data-reveal>
-          <div class="stat-label" style="margin-bottom:16px"><span class="ico">🏳️</span> Top countries</div>
-          <div class="country-bars">${s.countries.slice(0, 12).map((c) => `<div class="country-bar"><span class="flag">${flagEmoji(c.cc)}</span><span class="name">${escapeHtml(countryName(c.cc))}</span><span class="track"><i style="--w:${((c.visits / maxVisits) * 100).toFixed(1)}%"></i></span><span class="count">${c.cities} ${c.cities === 1 ? 'city' : 'cities'}</span></div>`).join('')}</div>
+          <div class="stat-label" style="margin-bottom:16px"><span class="ico">${icons.flag}</span> Top countries</div>
+          <div class="country-bars">${s.countries.slice(0, 12).map((c) => `<div class="country-bar"><span class="flag">${flagHtml(c.cc)}</span><span class="name">${escapeHtml(countryName(c.cc))}</span><span class="track"><i style="--w:${((c.visits / maxVisits) * 100).toFixed(1)}%"></i></span><span class="count">${c.cities} ${c.cities === 1 ? 'city' : 'cities'}</span></div>`).join('')}</div>
         </div>
         <div>
           <div class="city-grid">${s.places.slice(0, ui.cityLimit).map((p) => cityCardHtml(p).toString()).join('')}</div>
@@ -412,7 +414,7 @@ export function renderDashboard(root, app) {
     const box = $('[data-stamps]');
     const countries = [...s.countries].sort((a, b) => (a.first || '9999').localeCompare(b.first || '9999'));
     $('[data-passport-sub]').textContent = countries.length ? `${countries.length} of 195 countries · ${s.continents.length} of 7 continents` : 'Your first stamp is waiting.';
-    box.innerHTML = countries.length ? countries.map((c) => stampHtml(c).toString()).join('') : '<p class="muted" style="grid-column:1/-1;text-align:center;padding:30px">Visit a new country to earn a stamp 🛂</p>';
+    box.innerHTML = countries.length ? countries.map((c) => stampHtml(c).toString()).join('') : '<p class="muted" style="grid-column:1/-1;text-align:center;padding:30px">Visit a new country to earn a stamp.</p>';
     const inner = [...box.querySelectorAll('.stamp-inner')];
     if (REDUCED || !inner.length) return;
     gsap.set(inner, { opacity: 0, scale: 2.4 });
@@ -574,7 +576,10 @@ export function renderDashboard(root, app) {
 
   update();
 
-  if (!store.data.flights.length && !store.data.places.length) {
-    setTimeout(() => toast({ title: 'Your globe is ready for its first trip', message: 'Connect Gmail or import your Timeline to light it up.', icon: '🌍', actions: [{ label: 'Connect', primary: true, onClick: () => app.navigate('connect') }], duration: 9000 }), 1600);
+  const cancelTour = autoStartTour('globe', p, { delay: 1800, isConnected: () => root.isConnected });
+  if (cancelTour) app.onCleanup(cancelTour);
+
+  if (!store.data.flights.length && !store.data.places.length && !shouldAutoStartTour(p, 'globe')) {
+    setTimeout(() => toast({ title: 'Your globe is ready for its first trip', message: 'Connect Gmail or import your Timeline to light it up.', icon: 'globe', actions: [{ label: 'Connect', primary: true, onClick: () => app.navigate('connect') }], duration: 9000 }), 1600);
   }
 }

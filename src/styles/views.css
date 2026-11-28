@@ -564,9 +564,14 @@
 }
 
 .privacy-list li::before {
-  content: '✓';
-  color: var(--ok);
-  font-weight: 700;
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 11px;
+  margin: 3px 4px 0 3px;
+  border: solid var(--ok);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }
 
 .cta-final {
@@ -2256,5 +2261,18 @@
 @media (hover: none) {
   .float-card {
     pointer-events: none;
+  }
+}
+
+
+/* Very narrow phones: keep the logo, drop the word-mark so the version pill, help and account
+   buttons always fit in the header. */
+@media (max-width: 420px) {
+  .nav .brand-name {
+    display: none;
+  }
+
+  .nav-actions {
+    gap: 6px;
   }
 }

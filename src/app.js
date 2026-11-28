@@ -12,6 +12,7 @@ import { importTimelineFiles } from './ui/timelineImport.js';
 import { closeAllModals, confirmDialog, openModal } from './ui/modal.js';
 import { toast, toastError } from './ui/toast.js';
 import { icons } from './ui/icons.js';
+import { shouldAutoStartTour, startTour, stopTour } from './ui/tour.js';
 
 const root = document.getElementById('app');
 let cleanups = [];
@@ -45,6 +46,7 @@ async function render(route, { force = false } = {}) {
   const draw = () => {
     cleanups.forEach((fn) => fn());
     cleanups = [];
+    stopTour();
     ScrollTrigger.getAll().forEach((t) => t.kill());
     closeAllModals();
     // A fresh host per view drops every listener the previous view attached to it.
@@ -83,10 +85,10 @@ function openAddChooser() {
     subtitle: 'Log it by hand or let WhereIBeen find it.',
     width: 620,
     body: `<div class="chooser">
-      <button class="chooser-item" data-c="flight"><span class="ico">✈️</span><strong>Add a flight</strong><span>Any flight, any year</span></button>
-      <button class="chooser-item" data-c="place"><span class="ico">📍</span><strong>Add a place</strong><span>Cities, road & rail trips</span></button>
-      <button class="chooser-item" data-c="scan"><span class="ico">📬</span><strong>Scan Gmail</strong><span>Find booking emails</span></button>
-      <button class="chooser-item" data-c="timeline"><span class="ico">🗺️</span><strong>Import Timeline</strong><span>Google Maps export</span></button>
+      <button class="chooser-item" data-c="flight"><span class="ico">${icons.plane}</span><strong>Add a flight</strong><span>Any flight, any year</span></button>
+      <button class="chooser-item" data-c="place"><span class="ico">${icons.pin}</span><strong>Add a place</strong><span>Cities, road & rail trips</span></button>
+      <button class="chooser-item" data-c="scan"><span class="ico">${icons.mail}</span><strong>Scan Gmail</strong><span>Find booking emails</span></button>
+      <button class="chooser-item" data-c="timeline"><span class="ico">${icons.map}</span><strong>Import Timeline</strong><span>Google Maps export</span></button>
     </div>`,
   });
   if (!REDUCED) gsap.from(modal.$$('.chooser-item'), { y: 24, opacity: 0, scale: 0.94, stagger: 0.06, duration: 0.6, ease: 'back.out(1.6)' });
@@ -108,7 +110,7 @@ function openAddChooser() {
 
 async function completeSignIn(profile, event) {
   await setProfile(profile);
-  toast({ title: `Welcome, ${profile.givenName || profile.name}!`, message: 'Next: choose where WhereIBeen should look for your trips.', icon: '👋' });
+  toast({ title: `Welcome, ${profile.givenName || profile.name}!`, message: 'Next: choose where WhereIBeen should look for your trips.', icon: 'user' });
   app.navigate(hasAnyData() ? 'globe' : 'connect', event);
 }
 
@@ -167,7 +169,9 @@ export const app = {
         await replaceAllData({ flights: demo.flights, places: demo.places, sources: {}, dismissed: [], settings: { units: 'km' } });
       }
       app.navigate('globe', event);
-      setTimeout(() => toast({ title: 'Welcome to the demo ✈', message: 'Try “Replay journey”, the year filters and the passport below.', icon: '🎬', duration: 6500 }), 2200);
+      if (!shouldAutoStartTour(store.profile, 'globe')) {
+        setTimeout(() => toast({ title: 'Welcome to the demo', message: 'Try “Replay journey”, the year filters and the passport below.', icon: 'film', duration: 6500 }), 2200);
+      }
     } catch (err) {
       toastError(err, 'Could not start the demo');
     }
@@ -181,7 +185,7 @@ export const app = {
   scanGmail(options = {}) {
     if (!isGoogleConfigured()) return openSetupModal();
     if (store.profile?.mode === 'demo') {
-      toast({ title: 'Sign in to scan your own Gmail', message: 'The demo uses sample data.', icon: '🔐' });
+      toast({ title: 'Sign in to scan your own Gmail', message: 'The demo uses sample data.', icon: 'lock' });
       return app.signInWithGoogle();
     }
     startGmailScan({ ...options, onDone: () => app.navigate('globe') });
@@ -191,6 +195,8 @@ export const app = {
 
   async menuAction(action) {
     switch (action) {
+      case 'tour':
+        return startTour(currentView, { profile: store.profile });
       case 'sources':
         return app.navigate('connect');
       case 'add-flight':
@@ -199,11 +205,11 @@ export const app = {
         return openPlaceForm();
       case 'units':
         await setSetting('units', store.data.settings.units === 'km' ? 'mi' : 'km');
-        return toast({ title: `Distances now in ${store.data.settings.units === 'km' ? 'kilometres' : 'miles'}`, icon: '📏', duration: 2500 });
+        return toast({ title: `Distances now in ${store.data.settings.units === 'km' ? 'kilometres' : 'miles'}`, icon: 'ruler', duration: 2500 });
       case 'export': {
         const blob = new Blob([JSON.stringify(exportBackup(), null, 2)], { type: 'application/json' });
         download(`whereibeen-backup-${new Date().toISOString().slice(0, 10)}.json`, blob);
-        return toast({ title: 'Backup downloaded', message: 'Keep it somewhere safe — it restores everything.', icon: '💾' });
+        return toast({ title: 'Backup downloaded', message: 'Keep it somewhere safe — it restores everything.', icon: 'download' });
       }
       case 'import': {
         const files = await pickFiles('.json,application/json');
@@ -224,14 +230,14 @@ export const app = {
         });
         if (!ok) return;
         await wipeData();
-        toast({ title: 'All data deleted', icon: '🧹' });
+        toast({ title: 'All data deleted', icon: 'trash' });
         return app.navigate('connect');
       }
       case 'signout': {
         const wasDemo = store.profile?.mode === 'demo';
         signOut();
         await setProfile(null);
-        toast({ title: wasDemo ? 'Demo closed' : 'Signed out', message: wasDemo ? '' : 'Your data stays on this device until you delete it.', icon: '👋' });
+        toast({ title: wasDemo ? 'Demo closed' : 'Signed out', message: wasDemo ? '' : 'Your data stays on this device until you delete it.', icon: 'logout' });
         return app.navigate('landing');
       }
       default:

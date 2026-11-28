@@ -152,7 +152,7 @@ async function renderCard({ stats, name, yearLabel, units }) {
 
 export async function openShareCard({ stats, name = 'My', year = 'all', units = 'km' }) {
   if (!stats.count && !stats.places.length) {
-    toast({ title: 'Nothing to share yet', message: 'Add a few flights or places first.', icon: '🧳' });
+    toast({ title: 'Nothing to share yet', message: 'Add a few flights or places first.', icon: 'luggage' });
     return;
   }
   const yearLabel = year === 'all' ? 'ALL TIME' : year;

@@ -19,7 +19,7 @@ document.addEventListener('keydown', (e) => {
  * Opens a modal (desktop) / bottom sheet (mobile).
  * body/footer are HTML strings built with the escaping html`` helper.
  */
-export function openModal({ title = '', subtitle = '', body = '', footer = '', width, className = '', dismissible = true, onClose } = {}) {
+export function openModal({ title = '', titleIcon = '', subtitle = '', body = '', footer = '', width, className = '', dismissible = true, onClose } = {}) {
   const layer = document.createElement('div');
   layer.className = `modal-layer ${className}`;
   layer.innerHTML = `
@@ -27,7 +27,7 @@ export function openModal({ title = '', subtitle = '', body = '', footer = '', w
     <section class="modal" role="dialog" aria-modal="true" ${title ? 'aria-labelledby="modal-title"' : ''} style="${width ? `--modal-w:${width}px` : ''}">
       <div class="sheet-handle" aria-hidden="true"></div>
       ${title || dismissible ? `<header class="modal-head">
-        <div>${title ? `<h2 id="modal-title">${escapeHtml(title)}</h2>` : ''}${subtitle ? `<p>${escapeHtml(subtitle)}</p>` : ''}</div>
+        <div>${title ? `<h2 id="modal-title">${titleIcon ? `<span class="flag">${titleIcon}</span> ` : ''}${escapeHtml(title)}</h2>` : ''}${subtitle ? `<p>${escapeHtml(subtitle)}</p>` : ''}</div>
         ${dismissible ? `<button class="btn btn-ghost btn-icon btn-sm" data-close aria-label="Close">${icons.close}</button>` : ''}
       </header>` : ''}
       <div class="modal-body" data-lenis-prevent>${body}</div>

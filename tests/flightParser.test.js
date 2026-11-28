@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { htmlToText, parseEmail } from '../src/sources/flightParser.js';
 import { consolidateCandidates } from '../src/core/merge.js';

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { getConfig } from '../src/core/config.js';
 import { GMAIL_SCOPE, buildRedirectUrl, consumeRedirectResult, getRedirectUri, hasGmailAccess, usesRedirect } from '../src/auth/google.js';

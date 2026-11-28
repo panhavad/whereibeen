@@ -13,7 +13,7 @@ export function footerHtml() {
       <a href="#/" data-act="about">About &amp; updates</a>
     </div>
     <button class="version-pill" data-act="about" title="Built ${escapeHtml(buildDateLabel())}">${escapeHtml(VERSION_LONG)}</button>
-    <p class="footer-attrib">Airports © OurAirports (public domain) · Cities © GeoNames (CC BY 4.0) · Countries © Natural Earth · Flag emoji © Twemoji (CC BY 4.0). Your travel data stays on this device.</p>
+    <p class="footer-attrib">Airports © OurAirports (public domain) · Cities © GeoNames (CC BY 4.0) · Countries © Natural Earth · Flags © flag-icons (MIT). Your travel data stays on this device.</p>
   </footer>`;
 }
 
@@ -27,6 +27,9 @@ export function bindChrome(root, app) {
     if (e.target.closest('[data-act="about"]')) {
       e.preventDefault();
       openAbout();
+    } else if (e.target.closest('[data-act="tour"]')) {
+      e.preventDefault();
+      app.menuAction('tour');
     }
   });
   const sync = () => root.querySelectorAll('.version-pill').forEach((p) => p.classList.toggle('has-update', hasUpdate()));
@@ -42,12 +45,17 @@ export function avatarHtml(profile, size = 40) {
   if (profile?.picture) {
     return `<img class="avatar" src="${escapeHtml(profile.picture)}" alt="" width="${size}" height="${size}" referrerpolicy="no-referrer" style="width:${size}px;height:${size}px" />`;
   }
-  const initial = (profile?.givenName || profile?.name || '✈').trim().charAt(0).toUpperCase();
+  const initial = (profile?.givenName || profile?.name || 'W').trim().charAt(0).toUpperCase();
   return `<span class="avatar" style="width:${size}px;height:${size}px">${escapeHtml(initial)}</span>`;
 }
 
 export function userButtonHtml(profile) {
   return `<div class="user-wrap"><button class="user-btn" data-user aria-haspopup="menu" aria-expanded="false" aria-label="Account menu">${avatarHtml(profile, 40)}</button></div>`;
+}
+
+/** Help button that replays the onboarding tour for the current screen. */
+export function tourButtonHtml() {
+  return `<button class="btn btn-ghost btn-icon btn-sm" data-act="tour" aria-label="Take the tour" title="Take the tour">${icons.help}</button>`;
 }
 
 /** Account dropdown. `items` callbacks come from the app controller. */
@@ -83,6 +91,7 @@ export function bindUserMenu(root, app) {
       <button class="menu-item" data-m="import">${icons.upload} Restore backup</button>
       ${canInstall() || (isIos() && !isStandalone()) ? `<button class="menu-item" data-m="install">${icons.install} Install app</button>` : ''}
       <button class="menu-item" data-m="about">${icons.info} About & updates${hasUpdate() ? ' <span class="chip chip-warn" style="margin-left:auto">New</span>' : ''}</button>
+      <button class="menu-item" data-m="tour">${icons.help} Take the tour</button>
       <div class="menu-sep"></div>
       <button class="menu-item danger" data-m="wipe">${icons.trash} Delete all my data</button>
       <button class="menu-item" data-m="signout">${icons.logout} ${p?.mode === 'demo' ? 'Exit demo' : 'Sign out'}</button>

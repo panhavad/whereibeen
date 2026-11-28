@@ -1,7 +1,7 @@
 import { loadCountries } from '../core/datasets.js';
 import { altitudeForDistance, distanceKm, EARTH_RADIUS_KM, interpolateGreatCircle, midpoint } from '../core/geo.js';
 import { isUpcoming } from '../core/flights.js';
-import { escapeHtml, flagEmoji, formatDay, formatDuration, formatNumber, countryName, hashString } from '../core/util.js';
+import { escapeHtml, flagHtml, formatDay, formatDuration, formatNumber, countryName, hashString } from '../core/util.js';
 import { gsap, REDUCED, TOUCH } from './motion.js';
 
 const ARC_ALT_SCALE = 0.38;
@@ -83,7 +83,7 @@ function configure() {
     .hexPolygonLabel((f) => {
       const iso = f.properties.iso2;
       const been = visited.has(iso);
-      return `<div class="globe-tip"><span class="flag">${flagEmoji(iso)}</span> ${escapeHtml(countryName(iso, f.properties.name))}<br><span>${been ? '✓ Visited' : 'Not yet visited'}</span></div>`;
+      return `<div class="globe-tip"><span class="flag">${flagHtml(iso)}</span> ${escapeHtml(countryName(iso, f.properties.name))}<br><span>${been ? 'Visited' : 'Not yet visited'}</span></div>`;
     })
     .arcStartLat((d) => d.from.lat)
     .arcStartLng((d) => d.from.lng)
@@ -210,7 +210,7 @@ function arcFor(f, index, mode) {
 function makeLabel(place) {
   const el = document.createElement('div');
   el.className = 'globe-label';
-  el.innerHTML = `<span class="flag">${flagEmoji(place.cc)}</span> ${escapeHtml(place.name)}`;
+  el.innerHTML = `<span class="flag">${flagHtml(place.cc)}</span> ${escapeHtml(place.name)}`;
   return el;
 }
 
@@ -239,7 +239,7 @@ export function setGlobeData({ flights = [], places = [], countries: visitedCoun
       r: 0.14 + Math.min(0.32, Math.sqrt(a.count) * 0.07),
       color: '#e0e7ff',
       airport: a,
-      label: mode === 'landing' ? '' : `<div class="globe-tip"><strong>${escapeHtml(a.iata)}</strong> <span class="flag">${flagEmoji(a.cc)}</span><br><span>${escapeHtml(a.name)}</span><br><span>${a.count} ${a.count === 1 ? 'flight' : 'flights'}</span></div>`,
+      label: mode === 'landing' ? '' : `<div class="globe-tip"><strong>${escapeHtml(a.iata)}</strong> <span class="flag">${flagHtml(a.cc)}</span><br><span>${escapeHtml(a.name)}</span><br><span>${a.count} ${a.count === 1 ? 'flight' : 'flights'}</span></div>`,
     })),
   );
 

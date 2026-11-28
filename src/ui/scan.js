@@ -2,7 +2,7 @@ import { friendlyAuthMessage, requestGmailAccess } from '../auth/google.js';
 import { scanGmail } from '../sources/gmail.js';
 import { addFlights, setSource, store } from '../core/store.js';
 import { isSameFlight, dismissKey } from '../core/merge.js';
-import { escapeHtml, formatDay, formatNumber, flagEmoji } from '../core/util.js';
+import { escapeHtml, formatDay, formatNumber, flagHtml } from '../core/util.js';
 import { icons } from './icons.js';
 import { openModal } from './modal.js';
 import { toast } from './toast.js';
@@ -66,7 +66,7 @@ export async function startGmailScan({ since = '', includePromotions = false, on
   $('[data-cancel]').addEventListener('click', () => {
     controller.abort();
     modal.close();
-    toast({ title: 'Scan cancelled', icon: '✋' });
+    toast({ title: 'Scan cancelled', icon: 'xCircle' });
   });
 
   const setPhase = (text, sub) => {
@@ -98,7 +98,7 @@ export async function startGmailScan({ since = '', includePromotions = false, on
   const addFeed = (flight) => {
     const li = document.createElement('li');
     li.className = 'feed-item';
-    li.innerHTML = `<span class="flag">${flagEmoji(flight.to.cc)}</span><span class="route">${escapeHtml(flight.from.iata)} → ${escapeHtml(flight.to.iata)}</span><span class="muted">${escapeHtml(flight.airline?.name || flight.flightNo || '')}</span><span class="when">${escapeHtml(formatDay(flight.date))}</span>`;
+    li.innerHTML = `<span class="flag">${flagHtml(flight.to.cc)}</span><span class="route">${escapeHtml(flight.from.iata)} → ${escapeHtml(flight.to.iata)}</span><span class="muted">${escapeHtml(flight.airline?.name || flight.flightNo || '')}</span><span class="when">${escapeHtml(formatDay(flight.date))}</span>`;
     feed.prepend(li);
     gsap.from(li, { x: 30, opacity: 0, duration: 0.5, ease: 'power3.out' });
     while (feed.children.length > 6) feed.lastElementChild.remove();
@@ -158,7 +158,7 @@ function showReview(modal, result, onDone) {
   if (!items.length) {
     modal.setBody(`
       <div class="empty">
-        <div class="empty-art">🔎</div>
+        <div class="empty-art">${icons.search}</div>
         <h3>No flight confirmations found</h3>
         <p>We read ${formatNumber(result.scanned)} travel emails but none contained a recognisable flight. Try scanning again with promotions included, import your Maps Timeline, or add trips manually.</p>
       </div>`);
@@ -177,7 +177,7 @@ function showReview(modal, result, onDone) {
       return `${head}<li><label class="review-item ${duplicate || wasDismissed ? 'is-dup' : ''}">
         <input type="checkbox" data-i="${i}" ${checked ? 'checked' : ''} ${duplicate ? 'disabled' : ''} />
         <div style="min-width:0">
-          <div class="review-route">${escapeHtml(f.from.iata)} → ${escapeHtml(f.to.iata)} <span class="flag">${flagEmoji(f.to.cc)}</span></div>
+          <div class="review-route">${icons.plane} ${escapeHtml(f.from.iata)} → ${escapeHtml(f.to.iata)} <span class="flag">${flagHtml(f.to.cc)}</span></div>
           <div class="review-meta">${escapeHtml(formatDay(f.date))}${f.dateEstimated ? ' (date estimated)' : ''} · ${escapeHtml(f.from.city)} → ${escapeHtml(f.to.city)}${f.airline?.name ? ` · ${escapeHtml(f.airline.name)}` : ''} ${escapeHtml(f.flightNo || '')}
             <br><small>${duplicate ? 'Already in your log' : wasDismissed ? 'You removed this before' : escapeHtml(f.sourceRef?.subject || '')}</small></div>
         </div>
@@ -226,7 +226,7 @@ function showReview(modal, result, onDone) {
     const res = await addFlights(chosen, { undismiss: true });
     modal.close();
     celebrate({ particleCount: 150 });
-    toast({ type: 'success', title: `${res.added.length} flights added`, message: res.updated.length ? `${res.updated.length} existing flights enriched` : 'Your globe just got busier ✈', duration: 6000 });
+    toast({ type: 'success', title: `${res.added.length} flights added`, message: res.updated.length ? `${res.updated.length} existing flights enriched` : 'Your globe just got busier', icon: 'plane', duration: 6000 });
     onDone?.();
   });
 }

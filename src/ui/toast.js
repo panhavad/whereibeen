@@ -1,17 +1,19 @@
 import { gsap, REDUCED } from './motion.js';
 import { escapeHtml } from '../core/util.js';
+import { iconSvg } from './icons.js';
 
-const ICONS = { info: '✨', success: '🎉', error: '⚠️', update: '🚀', offline: '📡' };
+const TYPE_ICONS = { info: 'info', success: 'checkCircle', error: 'alert', update: 'refresh', offline: 'wifiOff' };
 
 /**
  * Shows a toast. actions: [{ label, primary, onClick }]. duration 0 keeps it open.
+ * `icon` is the name of an SVG icon from icons.js; `iconHtml` is trusted markup (e.g. a flag).
  */
-export function toast({ title = '', message = '', type = 'info', icon, actions = [], duration = 4800 } = {}) {
+export function toast({ title = '', message = '', type = 'info', icon, iconHtml, actions = [], duration = 4800 } = {}) {
   const root = document.getElementById('toasts');
   const el = document.createElement('div');
   el.className = `toast toast-${type}`;
   el.innerHTML = `
-    <div class="toast-icon">${escapeHtml(icon || ICONS[type] || ICONS.info)}</div>
+    <div class="toast-icon">${iconHtml ? String(iconHtml) : iconSvg(icon, TYPE_ICONS[type] || 'info')}</div>
     <div class="toast-body">${title ? `<strong>${escapeHtml(title)}</strong>` : ''}${message ? `<span>${escapeHtml(message)}</span>` : ''}</div>
     <div class="toast-actions"></div>
     ${duration ? '<div class="toast-progress"></div>' : ''}`;

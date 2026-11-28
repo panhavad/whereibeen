@@ -9,8 +9,8 @@ RUN npm ci --no-audit --no-fund
 
 COPY . .
 
-# Version info shown in the app (footer, menu, About). CI and the git auto-updater
-# pass these; the .git folder is not part of the build context.
+# Version info shown in the app (login page, footer, menu, About). Pass these as build
+# args; the .git folder is not part of the build context.
 ARG APP_VERSION=""
 ARG GIT_SHA=""
 ARG BUILD_NUMBER=""
@@ -20,8 +20,8 @@ ENV APP_VERSION=$APP_VERSION \
     BUILD_NUMBER=$BUILD_NUMBER \
     BUILD_DATE=$BUILD_DATE
 
-# A failing test aborts the image build, so a broken commit never gets deployed.
-RUN npm test && npm run build
+# Unit tests + security checks gate the build: a failing commit never produces an image.
+RUN npm test && npm run audit && npm run build
 
 # -------------------------------------------------------------- runtime stage
 FROM nginxinc/nginx-unprivileged:1.29-alpine AS runtime
@@ -36,7 +36,7 @@ LABEL org.opencontainers.image.title="WhereIBeen" \
       org.opencontainers.image.created="$BUILD_DATE" \
       org.opencontainers.image.licenses="MIT"
 
-COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --chown=101:101 deploy/nginx.conf /etc/nginx/conf.d/default.conf
 COPY deploy/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY deploy/40-runtime-config.sh /docker-entrypoint.d/40-runtime-config.sh
 COPY --from=build /app/dist /usr/share/nginx/html
@@ -51,9 +51,11 @@ RUN sed -i 's/\r$//' /docker-entrypoint.d/40-runtime-config.sh \
 USER 101
 
 # Google OAuth settings are injected at runtime so one image works for any domain.
-ENV GOOGLE_CLIENT_ID="" \
+# PORT is the port nginx listens on inside the container (default 80).
+ENV PORT=80 \
+    GOOGLE_CLIENT_ID="" \
     GOOGLE_REDIRECT_URI=""
-EXPOSE 8080
+EXPOSE 80
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD wget -qO- http://127.0.0.1:8080/healthz >/dev/null || exit 1
+  CMD wget -qO- "http://127.0.0.1:${PORT:-80}/healthz" >/dev/null || exit 1

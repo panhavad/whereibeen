@@ -4,6 +4,17 @@
 set -eu
 
 CONFIG_FILE=/usr/share/nginx/html/config.json
+NGINX_CONF=/etc/nginx/conf.d/default.conf
+
+# Port nginx listens on inside the container (default 80).
+port="${PORT:-80}"
+case "$port" in
+  '' | *[!0-9]*) echo "whereibeen: invalid PORT '$port', using 80"; port=80 ;;
+esac
+if [ "$port" != 80 ]; then
+  sed -i "s/^\([[:space:]]*listen[[:space:]]*\)[0-9]*;/\1$port;/" "$NGINX_CONF"
+fi
+echo "whereibeen: listening on port $port"
 
 json_escape() {
   printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'

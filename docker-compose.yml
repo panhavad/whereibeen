@@ -1,10 +1,12 @@
-# Deployment with git-based auto-update: the image is built on this machine and the
-# `updater` sidecar rebuilds + redeploys automatically whenever a new commit lands on
-# AUTO_UPDATE_BRANCH of AUTO_UPDATE_GIT_URL (or is committed directly in this checkout).
-# Private repositories: set AUTO_UPDATE_GIT_USERNAME + AUTO_UPDATE_GIT_TOKEN in .env.
+﻿# The image is always built locally from this checkout (pull_policy: build), so compose
+# never tries to pull an application image from a registry.
 #
-#   cp .env.example .env   # fill in Google + git settings
+#   docker network create tunnel_net   # once per host, shared with your tunnel / reverse proxy
+#   cp .env.example .env               # fill in the Google settings
 #   docker compose up -d --build
+#
+# No ports are published on the host: the app listens on port 80 inside `tunnel_net`
+# and is reached by the tunnel / reverse proxy as http://whereibeen:80.
 name: whereibeen
 
 services:
@@ -17,41 +19,23 @@ services:
         BUILD_NUMBER: ${BUILD_NUMBER:-}
         BUILD_DATE: ${BUILD_DATE:-}
     image: whereibeen:local
+    pull_policy: build
     container_name: whereibeen
     restart: unless-stopped
-    ports:
-      - "${WHEREIBEEN_PORT:-8080}:8080"
+    expose:
+      - "80"
     environment:
+      PORT: 80
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
+    # nginx runs as an unprivileged user; this lets it bind port 80 without extra capabilities.
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 0
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
+    networks:
+      - tunnel_net
 
-  updater:
-    build: ./deploy/updater
-    image: whereibeen-updater:local
-    container_name: whereibeen-updater
-    restart: unless-stopped
-    depends_on: [web]
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - ./:/repo
-      - updater-state:/state
-    environment:
-      REPO_DIR: /repo
-      COMPOSE_FILE_NAME: docker-compose.yml
-      SERVICE: web
-      GIT_URL: ${AUTO_UPDATE_GIT_URL:-}
-      GIT_USERNAME: ${AUTO_UPDATE_GIT_USERNAME:-}
-      GIT_TOKEN: ${AUTO_UPDATE_GIT_TOKEN:-}
-      BRANCH: ${AUTO_UPDATE_BRANCH:-main}
-      INTERVAL: ${AUTO_UPDATE_INTERVAL:-30}
-      # true: also fetch + fast-forward from AUTO_UPDATE_GIT_URL (pull-based deploys)
-      FETCH_REMOTE: ${AUTO_UPDATE_FETCH:-true}
-      # Re-exported so the rebuilt `web` container gets the same settings.
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-}
-      WHEREIBEEN_PORT: ${WHEREIBEEN_PORT:-8080}
-
-volumes:
-  updater-state:
+networks:
+  tunnel_net:
+    external: true

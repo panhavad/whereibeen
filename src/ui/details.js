@@ -1,5 +1,5 @@
 import { store } from '../core/store.js';
-import { countryName, escapeHtml, flagEmoji, formatDay, formatDistance, formatDuration, formatNumber } from '../core/util.js';
+import { countryName, escapeHtml, flagHtml, formatDay, formatDistance, formatDuration, formatNumber } from '../core/util.js';
 import { formatOffset, tzOffsetMinutes } from '../core/time.js';
 import { isUpcoming } from '../core/flights.js';
 import { passHtml, sourceLabel } from './components.js';
@@ -38,7 +38,7 @@ export function openFlightDetails(flightOrId) {
         ${row('Class', escapeHtml([f.cabin, f.seat && `seat ${f.seat}`].filter(Boolean).join(' · ')))}
         ${row('Booking ref', f.pnr ? `<span class="mono">${escapeHtml(f.pnr)}</span>` : '')}
         ${row('Source', `${escapeHtml(sourceLabel(f.source))}${f.source === 'gmail' ? ` · ${Math.round((f.confidence || 0) * 100)}% confidence` : ''}`)}
-        ${f.sourceRef?.subject ? row('Email', `${escapeHtml(f.sourceRef.subject)}${gmailLink ? ` · <a href="${gmailLink}" target="_blank" rel="noopener">Open in Gmail ↗</a>` : ''}`) : ''}
+        ${f.sourceRef?.subject ? row('Email', `${escapeHtml(f.sourceRef.subject)}${gmailLink ? ` · <a href="${gmailLink}" target="_blank" rel="noopener">Open in Gmail ${icons.arrowRight}</a>` : ''}`) : ''}
         ${row('Notes', escapeHtml(f.notes))}
       </div>`,
     footer: `
@@ -63,7 +63,8 @@ export function openPlaceDetails(place) {
   const editable = stored.find((p) => p.source === 'manual' || p.source === 'demo') || stored[0];
   const flightsHere = store.data.flights.filter((f) => f.to.cc === place.cc && f.to.city === place.name).length;
   const modal = openModal({
-    title: `${flagEmoji(place.cc)} ${place.name}`,
+    title: place.name,
+    titleIcon: flagHtml(place.cc),
     subtitle: [place.region, countryName(place.cc)].filter(Boolean).join(', '),
     width: 560,
     body: `

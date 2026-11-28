@@ -1,7 +1,7 @@
 import { airportSnapshot, loadAirports, loadCities } from '../core/datasets.js';
 import { CABINS, createFlight, normalizeFlightNo } from '../core/flights.js';
 import { deleteFlight, deletePlace, restoreFlight, restorePlace, saveFlight, savePlace, store } from '../core/store.js';
-import { countryName, escapeHtml, flagEmoji, todayISO } from '../core/util.js';
+import { countryName, escapeHtml, flagHtml, todayISO } from '../core/util.js';
 import { airlineByCode, searchAirlines } from '../data/airlines.js';
 import { combobox } from './combobox.js';
 import { airportOptionHtml, cityOptionHtml, passHtml } from './components.js';
@@ -36,25 +36,25 @@ export async function openFlightForm(existing = null) {
     body: `
       <div class="form-preview" data-preview></div>
       <div class="field-row route-row">
-        <div class="field combo"><label for="ff-from">From</label><input class="input" id="ff-from" placeholder="City or airport code" value="${escapeHtml(airportLabel(from))}" /></div>
-        <button type="button" class="btn btn-glass btn-icon btn-sm swap-btn" data-swap aria-label="Swap airports">⇄</button>
-        <div class="field combo"><label for="ff-to">To</label><input class="input" id="ff-to" placeholder="City or airport code" value="${escapeHtml(airportLabel(to))}" /></div>
+        <div class="field combo"><label for="ff-from">From</label><div class="input-wrap">${icons.takeoff}<input class="input" id="ff-from" placeholder="City or airport code" value="${escapeHtml(airportLabel(from))}" /></div></div>
+        <button type="button" class="btn btn-glass btn-icon btn-sm swap-btn" data-swap aria-label="Swap airports">${icons.swap}</button>
+        <div class="field combo"><label for="ff-to">To</label><div class="input-wrap">${icons.landing}<input class="input" id="ff-to" placeholder="City or airport code" value="${escapeHtml(airportLabel(to))}" /></div></div>
       </div>
       <div class="field-row">
-        <div class="field"><label for="ff-date">Date</label><input class="input" type="date" id="ff-date" value="${escapeHtml(existing?.date || todayISO())}" required /></div>
-        <div class="field"><label for="ff-dep">Departs (local)</label><input class="input" type="time" id="ff-dep" value="${escapeHtml(existing?.dep || '')}" /></div>
-        <div class="field"><label for="ff-arr">Arrives (local)</label><input class="input" type="time" id="ff-arr" value="${escapeHtml(existing?.arr || '')}" /></div>
+        <div class="field"><label for="ff-date">Date</label><div class="input-wrap">${icons.calendar}<input class="input" type="date" id="ff-date" value="${escapeHtml(existing?.date || todayISO())}" required /></div></div>
+        <div class="field"><label for="ff-dep">Departs (local)</label><div class="input-wrap">${icons.clock}<input class="input" type="time" id="ff-dep" value="${escapeHtml(existing?.dep || '')}" /></div></div>
+        <div class="field"><label for="ff-arr">Arrives (local)</label><div class="input-wrap">${icons.clock}<input class="input" type="time" id="ff-arr" value="${escapeHtml(existing?.arr || '')}" /></div></div>
       </div>
       <div class="field-row">
-        <div class="field combo"><label for="ff-airline">Airline</label><input class="input" id="ff-airline" placeholder="e.g. Korean Air" value="${escapeHtml(airline?.name || '')}" /></div>
-        <div class="field"><label for="ff-no">Flight number</label><input class="input mono" id="ff-no" placeholder="KE703" value="${escapeHtml(existing?.flightNo || '')}" /></div>
+        <div class="field combo"><label for="ff-airline">Airline</label><div class="input-wrap">${icons.plane}<input class="input" id="ff-airline" placeholder="e.g. Korean Air" value="${escapeHtml(airline?.name || '')}" /></div></div>
+        <div class="field"><label for="ff-no">Flight number</label><div class="input-wrap">${icons.hash}<input class="input mono" id="ff-no" placeholder="KE703" value="${escapeHtml(existing?.flightNo || '')}" /></div></div>
       </div>
       <div class="field-row">
-        <div class="field"><label for="ff-cabin">Class</label><select class="select" id="ff-cabin"><option value="">—</option>${CABINS.map((c) => `<option ${existing?.cabin === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
-        <div class="field"><label for="ff-seat">Seat</label><input class="input mono" id="ff-seat" placeholder="32A" value="${escapeHtml(existing?.seat || '')}" /></div>
-        <div class="field"><label for="ff-pnr">Booking ref</label><input class="input mono" id="ff-pnr" placeholder="ABC123" value="${escapeHtml(existing?.pnr || '')}" /></div>
+        <div class="field"><label for="ff-cabin">Class</label><div class="input-wrap">${icons.ticket}<select class="select" id="ff-cabin"><option value="">—</option>${CABINS.map((c) => `<option ${existing?.cabin === c ? 'selected' : ''}>${c}</option>`).join('')}</select></div></div>
+        <div class="field"><label for="ff-seat">Seat</label><div class="input-wrap">${icons.seat}<input class="input mono" id="ff-seat" placeholder="32A" value="${escapeHtml(existing?.seat || '')}" /></div></div>
+        <div class="field"><label for="ff-pnr">Booking ref</label><div class="input-wrap">${icons.tag}<input class="input mono" id="ff-pnr" placeholder="ABC123" value="${escapeHtml(existing?.pnr || '')}" /></div></div>
       </div>
-      <div class="field"><label for="ff-notes">Notes</label><textarea class="textarea" id="ff-notes" placeholder="Window seat, saw the northern lights…">${escapeHtml(existing?.notes || '')}</textarea></div>
+      <div class="field"><label for="ff-notes">Notes</label><div class="input-wrap is-textarea">${icons.note}<textarea class="textarea" id="ff-notes" placeholder="Window seat, saw the northern lights…">${escapeHtml(existing?.notes || '')}</textarea></div></div>
       <p class="field-error" data-error></p>`,
     footer: `
       ${existing ? `<button class="btn btn-danger" data-delete>${icons.trash} Delete</button>` : ''}
@@ -154,8 +154,8 @@ export async function openFlightForm(existing = null) {
       toast({
         type: 'success',
         title: existing ? 'Flight updated' : `${saved.from.iata} → ${saved.to.iata} added`,
-        message: newCountry ? `New country unlocked: ${flagEmoji(saved.to.cc)} ${countryName(saved.to.cc)}` : `${saved.from.city} to ${saved.to.city}`,
-        icon: newCountry ? flagEmoji(saved.to.cc) : '✈️',
+        message: newCountry ? `New country unlocked: ${countryName(saved.to.cc)}` : `${saved.from.city} to ${saved.to.city}`,
+        ...(newCountry ? { iconHtml: flagHtml(saved.to.cc) } : { icon: 'plane' }),
       });
       if (!existing) celebrate({ particleCount: newCountry ? 140 : 70 });
     } catch (err) {
@@ -167,7 +167,7 @@ export async function openFlightForm(existing = null) {
     if (!(await confirmDialog({ title: 'Delete this flight?', message: `${existing.from.iata} → ${existing.to.iata} on ${existing.date} will be removed from your log.`, confirmLabel: 'Delete', danger: true }))) return;
     modal.close();
     const removed = await deleteFlight(existing.id);
-    toast({ title: 'Flight deleted', message: `${removed.from.iata} → ${removed.to.iata}`, icon: '🗑️', actions: [{ label: 'Undo', primary: true, onClick: () => restoreFlight(removed) }], duration: 7000 });
+    toast({ title: 'Flight deleted', message: `${removed.from.iata} → ${removed.to.iata}`, icon: 'trash', actions: [{ label: 'Undo', primary: true, onClick: () => restoreFlight(removed) }], duration: 7000 });
   });
 }
 
@@ -182,13 +182,13 @@ export async function openPlaceForm(existing = null) {
     subtitle: 'Road trips, train journeys and day trips count too.',
     width: 600,
     body: `
-      <div class="field combo"><label for="pf-city">City</label><input class="input" id="pf-city" placeholder="Search any city…" value="${escapeHtml(city ? `${city.name}, ${countryName(city.cc)}` : '')}" /></div>
-      <div class="toolbar"><button type="button" class="btn btn-glass btn-sm" data-locate>${icons.locate} Use my current location</button><span class="field-hint" data-picked>${city ? `${flagEmoji(city.cc)} ${escapeHtml(city.name)}` : ''}</span></div>
+      <div class="field combo"><label for="pf-city">City</label><div class="input-wrap">${icons.building}<input class="input" id="pf-city" placeholder="Search any city…" value="${escapeHtml(city ? `${city.name}, ${countryName(city.cc)}` : '')}" /></div></div>
+      <div class="toolbar"><button type="button" class="btn btn-glass btn-sm" data-locate>${icons.locate} Use my current location</button><span class="field-hint" data-picked>${city ? `${flagHtml(city.cc)} ${escapeHtml(city.name)}` : ''}</span></div>
       <div class="field-row">
-        <div class="field"><label for="pf-from">Arrived</label><input class="input" type="date" id="pf-from" value="${escapeHtml(existing?.first || todayISO())}" /></div>
-        <div class="field"><label for="pf-to">Left</label><input class="input" type="date" id="pf-to" value="${escapeHtml(existing?.last || '')}" /></div>
+        <div class="field"><label for="pf-from">Arrived</label><div class="input-wrap">${icons.calendar}<input class="input" type="date" id="pf-from" value="${escapeHtml(existing?.first || todayISO())}" /></div></div>
+        <div class="field"><label for="pf-to">Left</label><div class="input-wrap">${icons.calendar}<input class="input" type="date" id="pf-to" value="${escapeHtml(existing?.last || '')}" /></div></div>
       </div>
-      <div class="field"><label for="pf-notes">Notes</label><textarea class="textarea" id="pf-notes" placeholder="Best ramen of my life…">${escapeHtml(existing?.notes || '')}</textarea></div>
+      <div class="field"><label for="pf-notes">Notes</label><div class="input-wrap is-textarea">${icons.note}<textarea class="textarea" id="pf-notes" placeholder="Best ramen of my life…">${escapeHtml(existing?.notes || '')}</textarea></div></div>
       <p class="field-error" data-error></p>`,
     footer: `
       ${existing ? `<button class="btn btn-danger" data-delete>${icons.trash} Delete</button>` : ''}
@@ -201,7 +201,7 @@ export async function openPlaceForm(existing = null) {
   const pick = (c) => {
     city = { name: c.name, cc: c.cc, region: c.region || '', lat: c.lat, lng: c.lng };
     $('#pf-city').value = `${c.name}, ${countryName(c.cc)}`;
-    $('[data-picked]').textContent = `${flagEmoji(c.cc)} ${c.name} selected`;
+    $('[data-picked]').innerHTML = `${flagHtml(c.cc)} ${escapeHtml(c.name)} selected`;
   };
 
   combobox($('#pf-city'), { search: async (q) => cities.search(q.split(',')[0], 8), render: (c) => cityOptionHtml(c).toString(), onSelect: pick });
@@ -235,7 +235,7 @@ export async function openPlaceForm(existing = null) {
     const days = first && last ? Math.round((new Date(last) - new Date(first)) / 86400000) + 1 : 1;
     await savePlace({ ...city, id: existing?.id, first, last, days, visits: existing?.visits || 1, minutes: existing?.minutes || 0, byYear: existing?.source === 'timeline' ? existing.byYear : undefined, notes: $('#pf-notes').value.trim(), source: existing?.source || 'manual' });
     modal.close();
-    toast({ type: 'success', title: existing ? 'Place updated' : `${city.name} added`, message: isNewCountry ? `New country unlocked: ${countryName(city.cc)}` : countryName(city.cc), icon: flagEmoji(city.cc) });
+    toast({ type: 'success', title: existing ? 'Place updated' : `${city.name} added`, message: isNewCountry ? `New country unlocked: ${countryName(city.cc)}` : countryName(city.cc), iconHtml: flagHtml(city.cc) });
     if (!existing) celebrate({ particleCount: isNewCountry ? 140 : 60 });
   });
 
@@ -243,6 +243,6 @@ export async function openPlaceForm(existing = null) {
     if (!(await confirmDialog({ title: `Remove ${existing.name}?`, message: 'It will disappear from your places and passport (flights are not affected).', confirmLabel: 'Remove', danger: true }))) return;
     modal.close();
     const removed = await deletePlace(existing.id);
-    toast({ title: `${removed.name} removed`, icon: '🗑️', actions: [{ label: 'Undo', primary: true, onClick: () => restorePlace(removed) }], duration: 7000 });
+    toast({ title: `${removed.name} removed`, icon: 'trash', actions: [{ label: 'Undo', primary: true, onClick: () => restorePlace(removed) }], duration: 7000 });
   });
 }

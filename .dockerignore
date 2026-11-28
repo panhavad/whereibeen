@@ -13,4 +13,4 @@ coverage
 .DS_Store
 Thumbs.db
 docker-compose*.yml
-deploy/updater
+reports

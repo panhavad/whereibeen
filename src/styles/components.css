@@ -1488,3 +1488,252 @@
     padding: 14px;
   }
 }
+
+/* ------------------------------------------------------- icons (no emoji) */
+
+.input-wrap {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.input-wrap > svg {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+  transition: color 0.25s;
+}
+
+.input-wrap.is-textarea > svg {
+  top: 0.95rem;
+  transform: none;
+}
+
+.input-wrap > .input,
+.input-wrap > .select,
+.input-wrap > .textarea {
+  padding-left: 2.6rem;
+}
+
+.input-wrap:focus-within > svg {
+  color: var(--c2);
+}
+
+.switch-icon svg {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+  color: var(--muted);
+}
+
+.toast-icon svg,
+.feature-icon svg,
+.fc-icon svg,
+.privacy-lock svg,
+.empty-art svg,
+.chooser-item .ico svg,
+.import-orbit svg,
+.stat-label .ico svg,
+.source-logo.alt svg,
+.moon-track svg,
+.perm-list li > span:first-child svg {
+  width: 1em;
+  height: 1em;
+  display: block;
+}
+
+.stat-label .ico {
+  display: inline-grid;
+  color: var(--c2);
+}
+
+.perm-list li > span:first-child {
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  color: var(--c2);
+}
+
+.feature-icon,
+.privacy-lock,
+.fc-icon,
+.chooser-item .ico,
+.import-orbit,
+.empty-art,
+.source-logo.alt,
+.toast-icon {
+  color: #c4b5fd;
+}
+
+.empty-art {
+  display: grid;
+  justify-items: center;
+}
+
+.continent svg,
+.eyebrow-badge svg,
+.route-swap svg,
+.review-route svg,
+.pass-logo svg,
+.detail-row a svg,
+.about-status svg {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.15em;
+}
+
+.eyebrow-badge svg {
+  margin-right: 2px;
+}
+
+.eyebrow-badge:has(svg) {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.route-swap {
+  display: inline-flex;
+  color: var(--muted);
+  font-size: 0.7em;
+}
+
+/* ------------------------------------------------------- onboarding tour */
+
+.tour-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+}
+
+.tour-shade {
+  position: absolute;
+  inset: 0;
+  transition: background-color 0.25s;
+}
+
+.tour-layer.no-target .tour-shade {
+  background: rgba(3, 4, 12, 0.72);
+}
+
+.tour-spot {
+  position: fixed;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 2px rgba(167, 139, 250, 0.9),
+    0 0 0 9999px rgba(3, 4, 12, 0.72);
+  pointer-events: none;
+  transition:
+    left 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    top 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    width 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    height 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.25s;
+}
+
+.tour-card {
+  position: fixed;
+  width: min(380px, calc(100vw - 24px));
+  display: grid;
+  gap: 10px;
+  padding: 18px 18px 14px;
+  border-radius: var(--radius);
+  background: rgba(13, 17, 38, 0.96);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8);
+}
+
+.tour-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tour-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: #c4b5fd;
+  background: var(--grad-soft);
+  border: 1px solid var(--line-strong);
+}
+
+.tour-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.tour-count {
+  margin-right: auto;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tour-card h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.tour-card p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.tour-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.tour-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line-strong);
+  transition: width 0.3s, background 0.3s;
+}
+
+.tour-dots i.on {
+  width: 18px;
+  border-radius: 3px;
+  background: var(--grad);
+}
+
+.tour-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tour-actions .spacer {
+  flex: 1;
+}
+
+.tour-actions svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 640px) {
+  .tour-card {
+    left: 12px !important;
+    right: 12px;
+    top: auto !important;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: auto;
+  }
+}

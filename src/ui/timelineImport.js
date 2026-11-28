@@ -1,5 +1,5 @@
 import { applyTimelineImport, store } from '../core/store.js';
-import { countryName, escapeHtml, flagEmoji, formatDay, formatNumber } from '../core/util.js';
+import { countryName, escapeHtml, flagHtml, formatDay, formatNumber } from '../core/util.js';
 import { icons } from './icons.js';
 import { openModal } from './modal.js';
 import { toast } from './toast.js';
@@ -24,7 +24,7 @@ export async function importTimelineFiles(fileList, { onDone } = {}) {
     dismissible: false,
     body: `
       <div class="import-stage">
-        <div class="import-orbit" aria-hidden="true"><span>📍</span></div>
+        <div class="import-orbit" aria-hidden="true"><span>${icons.pin}</span></div>
         <h3 data-phase>${PHASES.reading}</h3>
         <div class="progress"><div class="progress-fill" data-progress style="--p:.1"></div></div>
       </div>`,
@@ -42,7 +42,7 @@ export async function importTimelineFiles(fileList, { onDone } = {}) {
   modal.$('[data-cancel]').addEventListener('click', () => {
     finish();
     modal.close();
-    toast({ title: 'Import cancelled', icon: '✋' });
+    toast({ title: 'Import cancelled', icon: 'xCircle' });
   });
 
   worker.onmessage = (event) => {
@@ -82,7 +82,7 @@ export async function importTimelineFiles(fileList, { onDone } = {}) {
       </div>
       <p class="muted">${s.from ? `From ${escapeHtml(formatDay(s.from))} to ${escapeHtml(formatDay(s.to))}. ` : ''}${replacing ? 'This replaces your previous Timeline import (manual entries and Gmail flights are kept).' : ''}${s.skipped?.length ? ` Skipped ${s.skipped.length} oversized raw file(s); your semantic history was used instead.` : ''}</p>
       <div class="import-top">${top
-        .map((p) => `<div class="import-city"><span class="flag">${flagEmoji(p.cc)}</span><div><strong>${escapeHtml(p.name)}</strong><span>${escapeHtml(countryName(p.cc))} · ${p.days} ${p.days === 1 ? 'day' : 'days'}</span></div></div>`)
+        .map((p) => `<div class="import-city"><span class="flag">${flagHtml(p.cc)}</span><div><strong>${escapeHtml(p.name)}</strong><span>${escapeHtml(countryName(p.cc))} · ${p.days} ${p.days === 1 ? 'day' : 'days'}</span></div></div>`)
         .join('')}</div>`);
     modal.setFooter(`<button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-primary" data-apply>${icons.globe} Add to my globe</button>`);
     if (!REDUCED) gsap.from(modal.$$('.summary-grid > div, .import-city'), { y: 18, opacity: 0, stagger: 0.04, duration: 0.6 });
@@ -90,7 +90,7 @@ export async function importTimelineFiles(fileList, { onDone } = {}) {
       const res = await applyTimelineImport(result);
       modal.close();
       celebrate({ particleCount: 140 });
-      toast({ type: 'success', title: `${formatNumber(s.places)} places imported`, message: res.added.length ? `Plus ${res.added.length} flights from your Timeline` : `${formatNumber(s.countries)} countries on your map`, icon: '📍', duration: 6000 });
+      toast({ type: 'success', title: `${formatNumber(s.places)} places imported`, message: res.added.length ? `Plus ${res.added.length} flights from your Timeline` : `${formatNumber(s.countries)} countries on your map`, icon: 'pin', duration: 6000 });
       onDone?.();
     });
   }

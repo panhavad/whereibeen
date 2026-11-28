@@ -1,5 +1,7 @@
 import { brandMark, gmailLogo, icons, mapsLogo } from '../icons.js';
-import { footerHtml, bindChrome, bindUserMenu, userButtonHtml } from './shared.js';
+import { footerHtml, bindChrome, bindUserMenu, tourButtonHtml, userButtonHtml } from './shared.js';
+import { autoStartTour } from '../tour.js';
+import { VERSION_SHORT } from '../../core/version.js';
 import { isGoogleConfigured } from '../../auth/google.js';
 import { store } from '../../core/store.js';
 import { escapeHtml, formatDay, formatNumber } from '../../core/util.js';
@@ -49,14 +51,16 @@ export function renderConnect(root, app) {
   <header class="nav" data-nav>
     <a class="brand" href="#/globe" aria-label="WhereIBeen">${brandMark('nav')}<span class="brand-name">Where<b>I</b>Been</span></a>
     <div class="nav-actions">
+      <button class="version-pill" data-act="about" title="About this version" aria-label="Version ${VERSION_SHORT}, about and updates">${VERSION_SHORT}</button>
       <button class="btn btn-ghost btn-sm" data-act="globe">${icons.globe} <span class="hide-mobile">My globe</span></button>
+      ${tourButtonHtml()}
       ${userButtonHtml(p)}
     </div>
   </header>
   <main class="connect">
     <section class="connect-hero">
       <span class="eyebrow" data-intro><span class="eyebrow-badge">Sources</span> Connect what you're comfortable with</span>
-      <h1 data-split>Hi ${first} 👋 <span class="grad-text">Let's find where you've been.</span></h1>
+      <h1 data-split>Hi ${first}. <span class="grad-text">Let's find where you've been.</span></h1>
       <p data-intro>Pick any combination below. Everything is processed right here in your browser — nothing is uploaded, and you approve every detected flight.</p>
     </section>
 
@@ -67,14 +71,14 @@ export function renderConnect(root, app) {
         <h3>Gmail flight confirmations</h3>
         <p>We search for airline and travel-agency emails — bookings, e-tickets, boarding passes — and extract every flight, from where to where and how long.</p>
         <ul class="perm-list">
-          <li><span>👁️</span><span><b>Read-only access.</b> WhereIBeen can't send, delete or change email.</span></li>
-          <li><span>🧠</span><span><b>Parsed in your browser.</b> Email content is never uploaded or saved.</span></li>
-          <li><span>✅</span><span><b>You review</b> each detected flight before it's added.</span></li>
+          <li><span>${icons.eye}</span><span><b>Read-only access.</b> WhereIBeen can't send, delete or change email.</span></li>
+          <li><span>${icons.cpu}</span><span><b>Parsed in your browser.</b> Email content is never uploaded or saved.</span></li>
+          <li><span>${icons.checkCircle}</span><span><b>You review</b> each detected flight before it's added.</span></li>
         </ul>
         <div class="source-options">
           <div class="field"><label for="scan-range">Search emails from</label>
-            <select class="select" id="scan-range"><option value="">All time</option><option value="10">Last 10 years</option><option value="5">Last 5 years</option><option value="2">Last 2 years</option><option value="1">Last 12 months</option></select></div>
-          <label class="switch"><input type="checkbox" id="scan-promos" /> Also search the Promotions tab</label>
+            <div class="input-wrap">${icons.calendar}<select class="select" id="scan-range"><option value="">All time</option><option value="10">Last 10 years</option><option value="5">Last 5 years</option><option value="2">Last 2 years</option><option value="1">Last 12 months</option></select></div></div>
+          <label class="switch"><input type="checkbox" id="scan-promos" /> <span class="switch-icon">${icons.tag}</span> Also search the Promotions tab</label>
         </div>
         ${gmailNote}
         <div class="source-actions">
@@ -103,7 +107,7 @@ export function renderConnect(root, app) {
       </article>
 
       <article class="card source-card" data-source="manual">
-        <div class="source-top"><div class="source-logo alt">✍️</div><span class="chip">${formatNumber(manualCount)} added by you</span></div>
+        <div class="source-top"><div class="source-logo alt">${icons.edit}</div><span class="chip">${formatNumber(manualCount)} added by you</span></div>
         <h3>Add trips by hand</h3>
         <p>Road trips, train journeys, flights booked offline — add anything we couldn't detect. Use your current location to log where you are right now.</p>
         <div class="source-actions">
@@ -155,4 +159,6 @@ export function renderConnect(root, app) {
       .from(root.querySelector('.connect-cta'), { y: 40, opacity: 0, duration: 1 }, 0.9);
   }
   enhance(root);
+  const cancelTour = autoStartTour('connect', p, { delay: 1700, isConnected: () => root.isConnected });
+  if (cancelTour) app.onCleanup(cancelTour);
 }

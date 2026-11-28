@@ -20,7 +20,7 @@ export function openAbout() {
         <div class="detail-row"><span>Mode</span><strong>${isStandalone() ? 'Installed app' : 'Browser tab'}</strong></div>
       </div>
       <p class="muted" style="font-size:.86rem">WhereIBeen processes Gmail and Timeline data entirely in your browser. Nothing is uploaded; your travel log lives in this device's storage until you delete it.</p>
-      <p class="muted" style="font-size:.76rem">Airports: OurAirports (public domain) · Cities: GeoNames (CC BY 4.0) · Countries: Natural Earth · Flags: Twemoji (CC BY 4.0) · Globe: globe.gl / three.js</p>`,
+      <p class="muted" style="font-size:.76rem">Airports: OurAirports (public domain) · Cities: GeoNames (CC BY 4.0) · Countries: Natural Earth · Flags: flag-icons (MIT) · Globe: globe.gl / three.js</p>`,
     footer: `
       <button class="btn btn-glass" data-install ${canInstall() || (isIos() && !isStandalone()) ? '' : 'hidden'}>${icons.install} Install app</button>
       <span class="spacer"></span>
@@ -36,7 +36,7 @@ export function openAbout() {
     else if (newer) {
       server.innerHTML = `<span style="color:var(--c4)">Update available · ${escapeHtml(describeVersion(deployed))}</span>`;
       modal.$('[data-update]').classList.remove('hidden');
-    } else server.innerHTML = `<span style="color:var(--ok)">✓ Up to date</span>`;
+    } else server.innerHTML = `<span class="about-status" style="color:var(--ok)">${icons.checkCircle} Up to date</span>`;
   };
   check();
   modal.$('[data-check]').addEventListener('click', check);

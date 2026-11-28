@@ -2,7 +2,7 @@ const stroke = (d, extra = '') =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}>${d}</svg>`;
 
 export const icons = {
-  plane: stroke('<path d="M10.5 20.5 12 15l-5-1.5L5 16l-2-1 2.5-4L3 7l2-1 2 2.5L12 7l-1.5-5.5 2-.5 4 6.5 4.5-1c1.2-.2 2 .9 1.4 1.9-.3.5-.8.8-1.4.9l-4.5 1 1 7.5-2 .5-3-6"/>'),
+  plane: stroke('<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2Z"/>'),
   globe: stroke('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z"/>'),
   chart: stroke('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
   ticket: stroke('<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4Z"/><path d="M14 6v12" stroke-dasharray="2 2.5"/>'),
@@ -39,7 +39,42 @@ export const icons = {
   layers: stroke('<path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/>'),
   menu: stroke('<path d="M4 7h16M4 12h16M4 17h16"/>'),
   locate: stroke('<circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7.5"/>'),
+  takeoff: stroke('<path d="M3 20.5h18"/><path d="m4.2 13.6 2.6 2.3c.4.4 1 .5 1.5.3l12-5.1c.9-.4 1.3-1.5.8-2.4-.4-.7-1.3-1-2.1-.7L15 9.7 9.5 4.6 7.7 5.4l3.4 5.8-4.2 1.7-2.1-1.6-1.4.6Z"/>'),
+  landing: stroke('<path d="M3 20.5h18"/><path d="m3.6 9.2.1 3.5c0 .6.4 1.1 1 1.3l12.6 3.4c1 .3 2-.3 2.2-1.3.2-.8-.2-1.7-1-2l-4-1.3-1.7-7.3-1.9-.5.1 6.7-4.4-1.2-.8-2.5-1.5-.4Z"/>'),
+  clock: stroke('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>'),
+  building: stroke('<path d="M4 21V5.5A1.5 1.5 0 0 1 5.5 4h7A1.5 1.5 0 0 1 14 5.5V21M14 10h4.5a1.5 1.5 0 0 1 1.5 1.5V21M2.5 21h19M7.5 8h3M7.5 12h3M7.5 16h3M17 14v.01M17 17.5v.01"/>'),
+  trophy: stroke('<path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 6H4.5a3 3 0 0 0 3.6 4.6M16 6h3.5a3 3 0 0 1-3.6 4.6M12 13v4M8.5 20.5h7M9.5 20.5c0-2 1-3.5 2.5-3.5s2.5 1.5 2.5 3.5"/>'),
+  repeat: stroke('<path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 11.5V10a4 4 0 0 1 4-4h13M7 21.5 3.5 18 7 14.5"/><path d="M20.5 12.5V14a4 4 0 0 1-4 4h-13"/>'),
+  swap: stroke('<path d="M16 3.5 20 7.5l-4 4M20 7.5H8M8 20.5l-4-4 4-4M4 16.5h12"/>'),
+  flag: stroke('<path d="M5 21V4M5 4.5c4-2.5 7 2.5 14 0v9c-7 2.5-10-2.5-14 0"/>'),
+  eye: stroke('<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="3"/>'),
+  cpu: stroke('<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".8"/><path d="M9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/>'),
+  checkCircle: stroke('<circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16.2 9.5"/>'),
+  alert: stroke('<path d="M10.3 4.1 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.1a2 2 0 0 0-3.4 0Z"/><path d="M12 9.5v4.5M12 17.2v.3"/>'),
+  xCircle: stroke('<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>'),
+  ruler: stroke('<path d="M3.5 16.5 16.5 3.5l4 4-13 13Z"/><path d="m7 13 2 2M10 10l1.5 1.5M13 7l2 2"/>'),
+  wifi: stroke('<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 15.9a5 5 0 0 1 6.8 0M12 19.5v.01"/>'),
+  wifiOff: stroke('<path d="M3 3l18 18M8.6 15.9a5 5 0 0 1 6.8 0M5.5 12.5a9.5 9.5 0 0 1 4-2.3M14.6 10.3a9.5 9.5 0 0 1 3.9 2.2M2.5 9a14 14 0 0 1 4.4-2.8M11 5a14 14 0 0 1 10.5 4M12 19.5v.01"/>'),
+  cloudCheck: stroke('<path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.5 1.6A3.8 3.8 0 0 1 17.5 18.5Z"/><path d="m9.5 13.8 2 2 3.5-3.6"/>'),
+  compass: stroke('<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/>'),
+  luggage: stroke('<rect x="5" y="7" width="14" height="13" rx="2.5"/><path d="M9 7V4.5h6V7M9 11v5M15 11v5M8 20v1.5M16 20v1.5"/>'),
+  help: stroke('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.8M12 17v.3"/>'),
+  stamp: stroke('<path d="M9.5 13.5V11a2.5 2.5 0 1 1 5 0v2.5"/><path d="M5 17a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1.5H5Z"/><path d="M5 21h14"/>'),
+  shield: stroke('<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6Z"/><path d="m9 12 2.2 2.2L15.5 10"/>'),
+  tag: stroke('<path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.4 6.4a1.5 1.5 0 0 1-2.1 0Z"/><circle cx="8" cy="8" r="1.4"/>'),
+  hash: stroke('<path d="M5 9h15M4 15h15M10 3.5 8 20.5M16 3.5l-2 17"/>'),
+  seat: stroke('<path d="M7 3.5h4a1.5 1.5 0 0 1 1.5 1.5v8H7.5A2.5 2.5 0 0 1 5 10.5V5.5a2 2 0 0 1 2-2Z"/><path d="M5 13.5c0 1.7 1.3 3 3 3h8.5M12.5 13H17a2 2 0 0 1 2 2v1.5M9 16.5v4M16 16.5v4"/>'),
+  note: stroke('<path d="M6 3.5h8.5L19 8v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1-1.5Z"/><path d="M14 3.5V8.5h5M8.5 13h7M8.5 16.5h5"/>'),
+  film: stroke('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/>'),
+  rocket: stroke('<path d="M14.5 4.5c2.5-1 5-1 5-1s0 2.5-1 5L12 15l-3-3Z"/><path d="M9 12H5.5l2.5-3.5h4M12 15v3.5L15.5 16v-4M7.5 16.5c-1.5.5-2.5 2-2.5 4 2 0 3.5-1 4-2.5"/>'),
+  moon: stroke('<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/>'),
+  sparkle: stroke('<path d="M12 3.5 13.9 10l6.6 2-6.6 2L12 20.5 10.1 14l-6.6-2 6.6-2Z"/>'),
 };
+
+/** Returns the SVG for a named icon (unknown names fall back to `fallback`). */
+export function iconSvg(name, fallback = 'info') {
+  return icons[name] || icons[fallback] || '';
+}
 
 export const planeSolid = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.6 10.6 14 8.9 10.1 2.2c-.2-.3-.5-.5-.9-.5H8.3c-.4 0-.7.4-.6.8l1.9 6.7-4.7.9-1.7-2.3c-.1-.2-.4-.3-.6-.3H1.8c-.3 0-.6.3-.5.7l1.2 3.9-1.2 3.8c-.1.4.2.7.5.7h.8c.2 0 .5-.1.6-.3l1.7-2.3 4.7.9-1.9 6.7c-.1.4.2.8.6.8h.9c.4 0 .7-.2.9-.5l3.9-6.7 7.6-1.7c.9-.2 1.5-1 1.5-1.9s-.6-1.7-1.5-1.9Z"/></svg>`;
 

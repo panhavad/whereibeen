@@ -1,7 +1,7 @@
-import { html, raw, escapeHtml, formatDay, formatDistance, formatDuration, flagEmoji, countryName, hashString, formatNumber } from '../core/util.js';
+import { html, raw, escapeHtml, formatDay, formatDistance, formatDuration, flagHtml, countryName, hashString, formatNumber } from '../core/util.js';
 import { isUpcoming } from '../core/flights.js';
 import { airlineByCode, airlineColor } from '../data/airlines.js';
-import { planeSolid, icons } from './icons.js';
+import { planeSolid, icons, iconSvg } from './icons.js';
 
 export const SOURCE_LABELS = { gmail: 'Gmail', timeline: 'Maps Timeline', manual: 'Added by you', demo: 'Demo', flight: 'Flights' };
 
@@ -24,7 +24,7 @@ export function passHtml(f, { units = 'km', isNew = false, interactive = true } 
       ${raw(interactive ? `data-flight="${escapeHtml(f.id)}" tabindex="0" role="button" data-tilt="4"` : '')} aria-label="${label}">
     <div class="pass-main">
       <header class="pass-head">
-        <span class="pass-airline"><span class="pass-logo">${airline?.code || '✈'}</span>${airline?.name || 'Flight'}</span>
+        <span class="pass-airline"><span class="pass-logo">${airline?.code || raw(icons.plane)}</span>${airline?.name || 'Flight'}</span>
         <span class="pass-tags">
           ${upcoming ? raw('<span class="chip chip-warn">Upcoming</span>') : ''}
           ${needsCheck ? raw('<span class="chip chip-warn" title="Auto-detected with lower confidence">Check</span>') : ''}
@@ -58,7 +58,7 @@ export function passHtml(f, { units = 'km', isNew = false, interactive = true } 
       </footer>
     </div>
     <div class="pass-stub">
-      <span class="flag" style="font-size:1.4rem">${flagEmoji(f.to.cc)}</span>
+      <span class="flag flag-lg">${flagHtml(f.to.cc)}</span>
       <div class="pass-barcode"></div>
       <span class="pass-source">${f.pnr || (upcoming ? 'Bon voyage' : 'Boarding pass')}</span>
     </div>
@@ -76,7 +76,7 @@ export function stampHtml(country) {
   const date = country.first ? formatDay(country.first, { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase() : 'VISITED';
   return html`<div class="stamp ${shape}" style="--ink:${ink};--rot:${rot}deg" data-cc="${country.cc}" title="${countryName(country.cc)}">
     <div class="stamp-inner">
-      <span class="stamp-flag flag">${flagEmoji(country.cc)}</span>
+      <span class="stamp-flag flag">${flagHtml(country.cc)}</span>
       <strong class="stamp-country">${countryName(country.cc)}</strong>
       <span class="stamp-date">${date}</span>
       <span class="stamp-meta">${country.cities} ${country.cities === 1 ? 'city' : 'cities'}</span>
@@ -89,7 +89,7 @@ export function cityCardHtml(p) {
   const time = p.minutes ? formatDuration(p.minutes, { long: true }) : p.days ? `${p.days} ${p.days === 1 ? 'day' : 'days'}` : '';
   return html`<button class="city-card" data-place="${p.key}">
     <span class="src">${sources.map((s) => raw(`<i class="src-${escapeHtml(s)}" title="${escapeHtml(sourceLabel(s))}"></i>`))}</span>
-    <span class="flag">${flagEmoji(p.cc)}</span>
+    <span class="flag">${flagHtml(p.cc)}</span>
     <strong>${p.name}</strong>
     <span>${countryName(p.cc)}</span>
     <span>${formatNumber(p.visits)} ${p.visits === 1 ? 'visit' : 'visits'}${time ? ` · ${time}` : ''}</span>
@@ -97,15 +97,15 @@ export function cityCardHtml(p) {
 }
 
 export function airportOptionHtml(a) {
-  return html`<span class="code">${a.iata}</span><span class="label">${a.city}<small>${a.name}</small></span><span class="flag">${flagEmoji(a.cc)}</span>`;
+  return html`<span class="code">${a.iata}</span><span class="label">${a.city}<small>${a.name}</small></span><span class="flag">${flagHtml(a.cc)}</span>`;
 }
 
 export function cityOptionHtml(c) {
-  return html`<span class="flag">${flagEmoji(c.cc)}</span><span class="label">${c.name}<small>${[c.region, countryName(c.cc)].filter(Boolean).join(', ')}</small></span><span class="muted mono" style="font-size:.72rem">${c.pop ? `${formatNumber(Math.round(c.pop / 1000))}k` : ''}</span>`;
+  return html`<span class="flag">${flagHtml(c.cc)}</span><span class="label">${c.name}<small>${[c.region, countryName(c.cc)].filter(Boolean).join(', ')}</small></span><span class="muted mono" style="font-size:.72rem">${c.pop ? `${formatNumber(Math.round(c.pop / 1000))}k` : ''}</span>`;
 }
 
-export function emptyHtml({ art = '🧭', title, text, actions = '' }) {
-  return html`<div class="empty"><div class="empty-art">${art}</div><h3>${title}</h3><p>${text}</p><div class="hero-cta">${raw(actions)}</div></div>`;
+export function emptyHtml({ art = 'compass', title, text, actions = '' }) {
+  return html`<div class="empty"><div class="empty-art">${raw(iconSvg(art, 'compass'))}</div><h3>${title}</h3><p>${text}</p><div class="hero-cta">${raw(actions)}</div></div>`;
 }
 
 export { icons };

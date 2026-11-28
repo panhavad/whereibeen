@@ -1,5 +1,5 @@
 import { arcScreenPoint, endReplayArcs, focusFlight, getGlobe, isInteractive, setAutoRotate, setGlobeOffset, setInteractive, setReplayArcs } from './globe.js';
-import { countryName, escapeHtml, flagEmoji, formatDay, formatDistance, formatNumber } from '../core/util.js';
+import { countryName, escapeHtml, flagHtml, formatDay, formatDistance, formatNumber } from '../core/util.js';
 import { icons, planeSolid } from './icons.js';
 import { gsap, lockScroll, REDUCED } from './motion.js';
 import { celebrate } from './effects.js';
@@ -112,7 +112,7 @@ export function startReplay(flights, { units = 'km', onExit, onShare } = {}) {
 
   const unlock = async (cc) => {
     const box = $('[data-unlock]');
-    box.innerHTML = `<small>New country unlocked</small><span class="flag">${flagEmoji(cc)}</span><strong>${escapeHtml(countryName(cc))}</strong>`;
+    box.innerHTML = `<small>New country unlocked</small><span class="flag">${flagHtml(cc)}</span><strong>${escapeHtml(countryName(cc))}</strong>`;
     if (REDUCED) return;
     gsap.killTweensOf(box);
     gsap.timeline()

@@ -46,13 +46,13 @@ export function isPlausibleDuration(km, minutes) {
 }
 
 export const CONTINENTS = {
-  AF: { name: 'Africa', emoji: '🌍' },
-  AN: { name: 'Antarctica', emoji: '🧊' },
-  AS: { name: 'Asia', emoji: '🌏' },
-  EU: { name: 'Europe', emoji: '🌍' },
-  NA: { name: 'North America', emoji: '🌎' },
-  OC: { name: 'Oceania', emoji: '🌏' },
-  SA: { name: 'South America', emoji: '🌎' },
+  AF: { name: 'Africa', icon: 'globe' },
+  AN: { name: 'Antarctica', icon: 'globe' },
+  AS: { name: 'Asia', icon: 'globe' },
+  EU: { name: 'Europe', icon: 'globe' },
+  NA: { name: 'North America', icon: 'globe' },
+  OC: { name: 'Oceania', icon: 'globe' },
+  SA: { name: 'South America', icon: 'globe' },
 };
 
 /** Approximate camera altitude so that a route of the given length fits on screen. */

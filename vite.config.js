@@ -1,9 +1,35 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { execSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+
+// SVG country flags (flag-icons, MIT) served as /flags/<cc>.svg instead of emoji flags.
+const FLAG_DIR = fileURLToPath(new URL('./node_modules/flag-icons/flags/4x3/', import.meta.url));
+const FLAG_CODES = readdirSync(FLAG_DIR)
+  .filter((f) => /^[a-z]{2}\.svg$/.test(f))
+  .map((f) => f.slice(0, 2));
+
+function flagsPlugin() {
+  return {
+    name: 'whereibeen-flags',
+    configureServer(server) {
+      server.middlewares.use('/flags/', (req, res, next) => {
+        const code = /^\/([a-z]{2})\.svg$/.exec(req.url.split('?')[0])?.[1];
+        if (!code || !FLAG_CODES.includes(code)) return next();
+        res.setHeader('Content-Type', 'image/svg+xml');
+        res.end(readFileSync(`${FLAG_DIR}${code}.svg`));
+      });
+    },
+    generateBundle() {
+      for (const code of FLAG_CODES) {
+        this.emitFile({ type: 'asset', fileName: `flags/${code}.svg`, source: readFileSync(`${FLAG_DIR}${code}.svg`) });
+      }
+    },
+  };
+}
 
 function git(args) {
   try {
@@ -31,8 +57,10 @@ const info = buildInfo();
 export default defineConfig({
   define: {
     __BUILD_INFO__: JSON.stringify(info),
+    __FLAG_CODES__: JSON.stringify(FLAG_CODES),
   },
   plugins: [
+    flagsPlugin(),
     {
       name: 'whereibeen-version-json',
       apply: 'build',
@@ -41,7 +69,9 @@ export default defineConfig({
       },
     },
     VitePWA({
-      registerType: 'prompt',
+      // A new deployment activates immediately (skipWaiting + clientsClaim) and the page
+      // reloads onto it, so users never keep running a stale build. See src/pwa.js.
+      registerType: 'autoUpdate',
       injectRegister: false,
       includeAssets: ['favicon.ico', 'favicon.svg', 'apple-touch-icon-180x180.png'],
       manifest: {
@@ -72,13 +102,19 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,webmanifest}', 'data/{countries,airports}.json'],
-        globIgnores: ['**/config.json', '**/version.json', '**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-wght-*.woff2'],
+        globIgnores: ['**/config.json', '**/version.json', 'flags/**', '**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-wght-*.woff2'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
+        skipWaiting: true,
         clientsClaim: true,
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/config\.json$/, /^\/version\.json$/, /^\/healthz$/, /^\/data\//],
+        navigateFallbackDenylist: [/^\/config\.json$/, /^\/version\.json$/, /^\/healthz$/, /^\/data\//, /^\/flags\//],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
+          {
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/flags/'),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'wib-flags', expiration: { maxEntries: 300 } },
+          },
           {
             urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname === '/data/cities.json',
             handler: 'StaleWhileRevalidate',
@@ -114,7 +150,8 @@ export default defineConfig({
     host: true,
   },
   test: {
-    environment: 'jsdom',
+    // Most suites are pure logic; files that need a DOM opt in with `@vitest-environment jsdom`.
+    environment: 'node',
     include: ['tests/**/*.test.js'],
   },
 });

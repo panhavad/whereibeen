@@ -142,9 +142,16 @@ export function countryName(cc, fallback = '') {
   }
 }
 
-export function flagEmoji(cc) {
-  if (!cc || !/^[A-Za-z]{2}$/.test(cc)) return '🏳️';
-  return String.fromCodePoint(...[...cc.toUpperCase()].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65));
+/* global __FLAG_CODES__ */
+const FLAG_CODES = new Set(typeof __FLAG_CODES__ !== 'undefined' ? __FLAG_CODES__ : []);
+const FLAG_FALLBACK = '<svg class="flag-img flag-unknown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4.5c4-2.5 7 2.5 14 0v9c-7 2.5-10-2.5-14 0"/></svg>';
+
+/** SVG country flag (served from /flags/<cc>.svg); a neutral flag icon for unknown codes. */
+export function flagHtml(cc) {
+  const code = String(cc || '').toLowerCase();
+  if (!/^[a-z]{2}$/.test(code) || (FLAG_CODES.size && !FLAG_CODES.has(code))) return raw(FLAG_FALLBACK);
+  const base = (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/';
+  return raw(`<img class="flag-img" src="${base}flags/${code}.svg" alt="" width="20" height="15" loading="lazy" decoding="async" />`);
 }
 
 export function plural(n, one, many = `${one}s`) {
